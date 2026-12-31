@@ -113,6 +113,25 @@ services:
       timeout: 3s
       retries: 5
 
+  elasticsearch:
+    image: laravel-images/elasticsearch:8.19
+    hostname: elasticsearch
+    mem_limit: 2g
+    environment:
+      discovery.type: single-node
+      ELASTIC_PASSWORD: "${LARAVEL_ELASTICSEARCH_PASSWORD:-elastic-local}"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+      - elasticsearch_config:/usr/share/elasticsearch/config
+    healthcheck:
+      test: 'curl --fail --silent --cacert /usr/share/elasticsearch/config/certs/http_ca.crt --user "elastic:$$ELASTIC_PASSWORD" https://localhost:9200/_cluster/health >/dev/null'
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
 volumes:
   mysql_data:
   redis_data:
+  elasticsearch_data:
+  elasticsearch_config:

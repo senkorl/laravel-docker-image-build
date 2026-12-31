@@ -1,37 +1,13 @@
 # Laravel 使用示例
 
-## 复制 Compose 示例到 Laravel 项目
+## Compose 示例
 
-先在镜像仓库根目录构建应用、队列、数据库和缓存镜像。
+| 示例 | 服务 | 用途 |
+| --- | --- | --- |
+| [仅启动应用](app-only/README.md) | app | 通过 Laravel 的 `.env` 连接测试环境 |
+| [包含本地中间件](with-middleware/README.md) | app、init、worker、MySQL、Redis、Elasticsearch | 在本机运行应用及其依赖 |
 
-```sh
-docker buildx bake --load dev83 php83 mysql84 redis74
-```
-
-把 [`docker-compose.yaml`](docker-compose.yaml) 复制到 Laravel 项目根目录。在项目根目录运行以下命令。
-
-```sh
-export LARAVEL_UID="$(id -u)" LARAVEL_GID="$(id -g)"
-docker compose -f docker-compose.yaml up -d --wait
-```
-
-`init` 会安装 Composer 依赖，在没有 `.env` 时从 `.env.example` 创建配置，并只在 `APP_KEY` 为空时生成密钥。初始化成功后，Compose 会启动 `app` 和 `worker`。
-
-新数据库需要执行 Laravel 迁移。如果使用数据库队列，可先只启动 `app`，迁移后再启动 `worker`。
-
-```sh
-docker compose -f docker-compose.yaml up -d --wait app
-docker compose -f docker-compose.yaml exec app php artisan migrate
-docker compose -f docker-compose.yaml up -d --wait worker
-```
-
-`worker` 使用 PHP CLI 镜像运行 `php artisan queue:work`，队列连接取自项目的 `.env`。使用 Redis 队列时，设置 `QUEUE_CONNECTION=redis`。可用 `docker compose -f docker-compose.yaml logs -f worker` 查看日志。
-
-打开 [http://127.0.0.1:8080](http://127.0.0.1:8080)。应用通过容器网络访问 MySQL 和 Redis，数据保存在 Compose 的命名卷中。可在项目的 `.env` 或终端里设置 `LARAVEL_HTTP_PORT`、`LARAVEL_PHP_VERSION`、`LARAVEL_DB_DATABASE`、`LARAVEL_DB_USERNAME` 和 `LARAVEL_DB_PASSWORD`。MySQL 在首次初始化数据卷时读取数据库和账号设置。
-
-如果项目已有另一套正在运行的 Compose 服务，可在启动命令中加 `-p laravel-example`，使用独立的容器和卷。后续命令也使用相同的项目名。
-
-在项目根目录运行 `docker compose -f docker-compose.yaml down` 可关闭示例。
+选择一个示例，将该目录里的 `docker-compose.yaml` 复制到 Laravel 项目根目录。
 
 ## 在 Laravel 项目中使用
 
@@ -55,7 +31,7 @@ docker run --rm -v "$PWD:/app" -w /app/web laravel-images/dev:8.3 yarn install
 
 ## 在组合容器中使用 Nginx + PHP-FPM
 
-已有 Composer 依赖和 `.env` 的项目可以直接运行组合镜像。首次初始化也可用上面的 Compose 示例。在镜像仓库根目录运行 `docker buildx bake --load dev83`，然后在 Laravel 项目根目录运行以下命令。
+已有 Composer 依赖和 `.env` 的项目可以直接运行组合镜像。首次初始化可用[包含本地中间件的 Compose 示例](with-middleware/README.md)。在镜像仓库根目录运行 `docker buildx bake --load dev83`，然后在 Laravel 项目根目录运行以下命令。
 
 ```sh
 docker run --rm --name laravel-dev \
