@@ -1,0 +1,64 @@
+services:
+  app:
+    image: "laravel-images/dev:${LARAVEL_PHP_VERSION:-8.3}"
+    user: "${LARAVEL_UID:-1000}:${LARAVEL_GID:-1000}"
+    ports:
+      - "127.0.0.1:${LARAVEL_HTTP_PORT:-8080}:8080"
+    volumes:
+      - .:/app
+    environment:
+      HOME: /tmp
+      APP_URL: "http://127.0.0.1:${LARAVEL_HTTP_PORT:-8080}"
+      DB_CONNECTION: mysql
+      DB_URL: ""
+      DATABASE_URL: ""
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_SOCKET: ""
+      DB_DATABASE: "${LARAVEL_DB_DATABASE:-laravel}"
+      DB_USERNAME: "${LARAVEL_DB_USERNAME:-laravel}"
+      DB_PASSWORD: "${LARAVEL_DB_PASSWORD:-laravel-local}"
+      REDIS_URL: redis://redis:6379
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: "null"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  mysql:
+    image: laravel-images/mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: "${LARAVEL_DB_DATABASE:-laravel}"
+      MYSQL_USER: "${LARAVEL_DB_USERNAME:-laravel}"
+      MYSQL_PASSWORD: "${LARAVEL_DB_PASSWORD:-laravel-local}"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=TCP -h 127.0.0.1
+          -u "$$MYSQL_USER" "$$MYSQL_DATABASE" -e 'SELECT 1' >/dev/null
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  redis:
+    image: laravel-images/redis:7.4
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  mysql_data:
+  redis_data:

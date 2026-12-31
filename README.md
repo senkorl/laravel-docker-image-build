@@ -80,6 +80,36 @@ docker run --rm --name laravel-dev \
 
 打开 [http://127.0.0.1:8080](http://127.0.0.1:8080)。Nginx 的站点根目录是 `/app/public`，PHP-FPM 在同一容器内监听 `127.0.0.1:9000`。旧项目可构建 `dev74` 并使用 `laravel-images/dev:7.4`。
 
+## 复制 Compose 示例到 Laravel 项目
+
+先在镜像仓库中构建应用、数据库和缓存镜像。
+
+```sh
+docker buildx bake --load dev83 mysql84 redis74
+```
+
+把 [`example/compose.yaml`](example/compose.yaml) 复制到 Laravel 项目根目录。在项目根目录运行以下命令。
+
+```sh
+export LARAVEL_UID="$(id -u)" LARAVEL_GID="$(id -g)"
+docker compose -f compose.yaml up -d --wait
+```
+
+首次使用时可在容器中安装依赖。
+
+```sh
+test -f .env || cp .env.example .env
+docker compose -f compose.yaml exec app composer install
+```
+
+如果 `.env` 的 `APP_KEY` 为空，运行 `docker compose -f compose.yaml exec app php artisan key:generate`。准备好配置后，运行 `docker compose -f compose.yaml exec app php artisan migrate` 初始化数据库。
+
+打开 [http://127.0.0.1:8080](http://127.0.0.1:8080)。应用通过容器网络访问 MySQL 和 Redis，数据保存在 Compose 的命名卷中。可在项目的 `.env` 或终端里设置 `LARAVEL_HTTP_PORT`、`LARAVEL_PHP_VERSION`、`LARAVEL_DB_DATABASE`、`LARAVEL_DB_USERNAME` 和 `LARAVEL_DB_PASSWORD`。MySQL 在首次初始化数据卷时读取数据库和账号设置。
+
+如果项目已有另一套正在运行的 Compose 服务，可在启动命令中加 `-p laravel-example`，使用独立的容器和卷。后续命令也使用相同的项目名。
+
+在项目根目录运行 `docker compose -f compose.yaml down` 可关闭示例。
+
 ## 启动 MySQL 和 Redis
 
 先在终端导出本地开发用的 `MYSQL_ROOT_PASSWORD`，再运行以下命令。示例使用宿主机端口 `3307` 和 `6380`。
