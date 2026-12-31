@@ -5,7 +5,7 @@
 | 示例 | 服务 | 用途 |
 | --- | --- | --- |
 | [仅启动应用](app-only/README.md) | app | 通过 Laravel 的 `.env` 连接测试环境 |
-| [包含本地中间件](with-middleware/README.md) | app、init、worker、MySQL、Redis、Elasticsearch | 在本机运行应用及其依赖 |
+| [本地开发环境](local-stack/README.md) | app、init、worker、MySQL、Redis、Elasticsearch | 在本机运行应用及其依赖 |
 
 选择一个示例，将该目录里的 `docker-compose.yaml` 复制到 Laravel 项目根目录。
 
@@ -31,7 +31,7 @@ docker run --rm -v "$PWD:/app" -w /app/web laravel-images/dev:8.3 yarn install
 
 ## 在组合容器中使用 Nginx + PHP-FPM
 
-已有 Composer 依赖和 `.env` 的项目可以直接运行组合镜像。首次初始化可用[包含本地中间件的 Compose 示例](with-middleware/README.md)。在镜像仓库根目录运行 `docker buildx bake --load dev83`，然后在 Laravel 项目根目录运行以下命令。
+已有 Composer 依赖和 `.env` 的项目可以直接运行组合镜像。首次初始化可用[本地开发环境的 Compose 示例](local-stack/README.md)。在镜像仓库根目录运行 `docker buildx bake --load dev83`，然后在 Laravel 项目根目录运行以下命令。
 
 ```sh
 docker run --rm --name laravel-dev \
