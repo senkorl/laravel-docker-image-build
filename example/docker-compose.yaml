@@ -24,15 +24,63 @@ x-laravel: &laravel
     redis:
       condition: service_healthy
 
+x-laravel-runtime: &laravel-runtime
+  <<: *laravel
+  depends_on:
+    init:
+      condition: service_completed_successfully
+
 services:
-  app:
+  init:
     <<: *laravel
+    image: "laravel-images/php:${LARAVEL_PHP_VERSION:-8.3}"
+    command:
+      - sh
+      - -ec
+      - |
+        test -f .env || cp .env.example .env
+        composer install --no-interaction --prefer-dist
+
+        php <<'PHP'
+        <?php
+        require 'vendor/autoload.php';
+
+        $$values = Dotenv\Dotenv::createArrayBacked(getcwd())->load();
+        if (trim($$values['APP_KEY'] ?? '') !== '' || trim((string) getenv('APP_KEY')) !== '') {
+            exit(0);
+        }
+
+        $$app = require 'bootstrap/app.php';
+        $$kernel = $$app->make(Illuminate\Contracts\Console\Kernel::class);
+        if ($$kernel->call('key:generate', ['--show' => true, '--no-ansi' => true]) !== 0) {
+            throw new RuntimeException('Could not generate the Laravel application key.');
+        }
+
+        $$key = trim($$kernel->output());
+        if (!preg_match('~\Abase64:[A-Za-z0-9+/=]+\z~', $$key)) {
+            throw new RuntimeException('Unexpected Laravel application key format.');
+        }
+
+        $$contents = file_get_contents('.env');
+        $$entry = 'APP_KEY='.$$key;
+        $$updated = preg_replace('/^[ \t]*(?:export[ \t]+)?APP_KEY[ \t]*=[^\r\n]*/m', $$entry, $$contents, -1, $$matches);
+        if ($$matches === 0) {
+            $$updated = rtrim($$contents, "\r\n").PHP_EOL.$$entry.PHP_EOL;
+        }
+        if (file_put_contents('.env', $$updated, LOCK_EX) === false) {
+            throw new RuntimeException('Could not update .env with the application key.');
+        }
+        echo 'Laravel application key generated.', PHP_EOL;
+        PHP
+
+  app:
+    <<: *laravel-runtime
     image: "laravel-images/dev:${LARAVEL_PHP_VERSION:-8.3}"
     ports:
       - "127.0.0.1:${LARAVEL_HTTP_PORT:-8080}:8080"
 
   worker:
-    <<: *laravel
+    <<: *laravel-runtime
     image: "laravel-images/php:${LARAVEL_PHP_VERSION:-8.3}"
     command: ["php", "artisan", "queue:work"]
     restart: unless-stopped
