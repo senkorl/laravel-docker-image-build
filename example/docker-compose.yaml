@@ -1,32 +1,42 @@
+x-laravel: &laravel
+  user: "${LARAVEL_UID:-1000}:${LARAVEL_GID:-1000}"
+  volumes:
+    - .:/app
+  environment:
+    HOME: /tmp
+    APP_URL: "http://127.0.0.1:${LARAVEL_HTTP_PORT:-8080}"
+    DB_CONNECTION: mysql
+    DB_URL: ""
+    DATABASE_URL: ""
+    DB_HOST: mysql
+    DB_PORT: "3306"
+    DB_SOCKET: ""
+    DB_DATABASE: "${LARAVEL_DB_DATABASE:-laravel}"
+    DB_USERNAME: "${LARAVEL_DB_USERNAME:-laravel}"
+    DB_PASSWORD: "${LARAVEL_DB_PASSWORD:-laravel-local}"
+    REDIS_URL: redis://redis:6379
+    REDIS_HOST: redis
+    REDIS_PORT: "6379"
+    REDIS_PASSWORD: "null"
+  depends_on:
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
 services:
   app:
+    <<: *laravel
     image: "laravel-images/dev:${LARAVEL_PHP_VERSION:-8.3}"
-    user: "${LARAVEL_UID:-1000}:${LARAVEL_GID:-1000}"
     ports:
       - "127.0.0.1:${LARAVEL_HTTP_PORT:-8080}:8080"
-    volumes:
-      - .:/app
-    environment:
-      HOME: /tmp
-      APP_URL: "http://127.0.0.1:${LARAVEL_HTTP_PORT:-8080}"
-      DB_CONNECTION: mysql
-      DB_URL: ""
-      DATABASE_URL: ""
-      DB_HOST: mysql
-      DB_PORT: "3306"
-      DB_SOCKET: ""
-      DB_DATABASE: "${LARAVEL_DB_DATABASE:-laravel}"
-      DB_USERNAME: "${LARAVEL_DB_USERNAME:-laravel}"
-      DB_PASSWORD: "${LARAVEL_DB_PASSWORD:-laravel-local}"
-      REDIS_URL: redis://redis:6379
-      REDIS_HOST: redis
-      REDIS_PORT: "6379"
-      REDIS_PASSWORD: "null"
-    depends_on:
-      mysql:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+
+  worker:
+    <<: *laravel
+    image: "laravel-images/php:${LARAVEL_PHP_VERSION:-8.3}"
+    command: ["php", "artisan", "queue:work"]
+    restart: unless-stopped
+    stop_grace_period: 70s
 
   mysql:
     image: laravel-images/mysql:8.4

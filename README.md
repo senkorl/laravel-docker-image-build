@@ -82,27 +82,31 @@ docker run --rm --name laravel-dev \
 
 ## 复制 Compose 示例到 Laravel 项目
 
-先在镜像仓库中构建应用、数据库和缓存镜像。
+先在镜像仓库中构建应用、队列、数据库和缓存镜像。
 
 ```sh
-docker buildx bake --load dev83 mysql84 redis74
+docker buildx bake --load dev83 php83 mysql84 redis74
 ```
 
-把 [`example/docker-compose.yaml`](example/docker-compose.yaml) 复制到 Laravel 项目根目录。在项目根目录运行以下命令。
+把 [`example/docker-compose.yaml`](example/docker-compose.yaml) 复制到 Laravel 项目根目录。在已安装依赖并完成数据库迁移的项目中运行以下命令。
 
 ```sh
 export LARAVEL_UID="$(id -u)" LARAVEL_GID="$(id -g)"
 docker compose -f docker-compose.yaml up -d --wait
 ```
 
-首次使用时可在容器中安装依赖。
+首次初始化项目时，先启动 `app` 及其依赖，再在容器中安装 PHP 依赖。
 
 ```sh
 test -f .env || cp .env.example .env
+export LARAVEL_UID="$(id -u)" LARAVEL_GID="$(id -g)"
+docker compose -f docker-compose.yaml up -d --wait app
 docker compose -f docker-compose.yaml exec app composer install
 ```
 
-如果 `.env` 的 `APP_KEY` 为空，运行 `docker compose -f docker-compose.yaml exec app php artisan key:generate`。准备好配置后，运行 `docker compose -f docker-compose.yaml exec app php artisan migrate` 初始化数据库。
+如果 `.env` 的 `APP_KEY` 为空，运行 `docker compose -f docker-compose.yaml exec app php artisan key:generate`。准备好配置后，运行 `docker compose -f docker-compose.yaml exec app php artisan migrate` 初始化数据库。最后运行 `docker compose -f docker-compose.yaml up -d --wait worker` 启动队列进程。
+
+`worker` 使用 PHP CLI 镜像运行 `php artisan queue:work`，队列连接取自项目的 `.env`。使用 Redis 队列时，设置 `QUEUE_CONNECTION=redis`。可用 `docker compose -f docker-compose.yaml logs -f worker` 查看日志。
 
 打开 [http://127.0.0.1:8080](http://127.0.0.1:8080)。应用通过容器网络访问 MySQL 和 Redis，数据保存在 Compose 的命名卷中。可在项目的 `.env` 或终端里设置 `LARAVEL_HTTP_PORT`、`LARAVEL_PHP_VERSION`、`LARAVEL_DB_DATABASE`、`LARAVEL_DB_USERNAME` 和 `LARAVEL_DB_PASSWORD`。MySQL 在首次初始化数据卷时读取数据库和账号设置。
 
