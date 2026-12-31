@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1.29.0
 
 ARG NODE_IMAGE=laravel-images/node:22
 ARG NGINX_IMAGE=laravel-images/nginx:stable

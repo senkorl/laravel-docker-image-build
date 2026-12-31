@@ -1,4 +1,4 @@
-FROM nginx:stable-alpine
+FROM nginx:1.30.9-alpine
 
 # Export an isolated runtime for the Debian-based PHP development image.
 RUN set -eu; \

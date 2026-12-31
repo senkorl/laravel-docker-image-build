@@ -1,10 +1,11 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1.29.0
 
 ARG PHP_VARIANT=cli
 
-FROM composer:2.9 AS composer
-FROM php:8.3-${PHP_VARIANT}-bookworm
+FROM composer:2.9.8 AS composer
+FROM php:8.3.38-${PHP_VARIANT}-bookworm
 
+COPY 8.3/debian.sources /etc/apt/sources.list.d/debian.sources
 RUN --mount=type=bind,source=common/scripts/install-system-packages.sh,target=/tmp/install-system-packages.sh \
     sh /tmp/install-system-packages.sh
 

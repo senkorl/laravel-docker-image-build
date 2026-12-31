@@ -1,8 +1,8 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1.29.0
 
 ARG PHP_VARIANT=cli
 
-FROM composer:2.9 AS composer
+FROM composer:2.9.8 AS composer
 FROM php:7.2.34-${PHP_VARIANT}-buster
 
 COPY 7.2/sources.list /etc/apt/sources.list

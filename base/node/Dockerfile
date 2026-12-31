@@ -1,4 +1,4 @@
-FROM node:22-bookworm-slim
+FROM node:22.24.0-bookworm-slim
 
 RUN set -eu; \
     mv "/opt/yarn-v${YARN_VERSION}" /opt/yarn; \

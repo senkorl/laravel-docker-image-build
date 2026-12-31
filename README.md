@@ -6,14 +6,14 @@
 | --- | --- | --- |
 | `laravel-images/php:7.2` | `php:7.2.34-cli-buster` | 使用 PHP 7.2 的旧项目 |
 | `laravel-images/php:7.4` | `php:7.4.33-cli-bullseye` | 使用 PHP 7.4 的旧项目 |
-| `laravel-images/php:8.3` | `php:8.3-cli-bookworm` | CatchAdmin V5 及其他支持 PHP 8.3 的项目 |
+| `laravel-images/php:8.3` | `php:8.3.38-cli-bookworm` | CatchAdmin V5 及其他支持 PHP 8.3 的项目 |
 | `laravel-images/php-fpm:7.2` | `php:7.2.34-fpm-buster` | PHP 7.2 FastCGI 进程 |
 | `laravel-images/php-fpm:7.4` | `php:7.4.33-fpm-bullseye` | PHP 7.4 FastCGI 进程 |
-| `laravel-images/php-fpm:8.3` | `php:8.3-fpm-bookworm` | PHP 8.3 FastCGI 进程 |
-| `laravel-images/nginx:stable` | `nginx:stable-alpine` | 提供独立的 Nginx 镜像和供组合镜像复制的运行时 |
-| `laravel-images/node:22` | `node:22-bookworm-slim` | Node.js 22、npm、npx 和 Yarn Classic |
-| `laravel-images/mysql:8.4` | `mysql:8.4` | MySQL 8.4 LTS 数据库 |
-| `laravel-images/redis:7.4` | `redis:7.4-alpine` | Redis 缓存、会话和队列 |
+| `laravel-images/php-fpm:8.3` | `php:8.3.38-fpm-bookworm` | PHP 8.3 FastCGI 进程 |
+| `laravel-images/nginx:stable` | `nginx:1.30.9-alpine` | 提供独立的 Nginx 镜像和供组合镜像复制的运行时 |
+| `laravel-images/node:22` | `node:22.24.0-bookworm-slim` | Node.js 22、npm、npx 和 Yarn Classic |
+| `laravel-images/mysql:8.4` | `mysql:8.4.13` | MySQL 8.4 LTS 数据库 |
+| `laravel-images/redis:7.4` | `redis:7.4.12-alpine` | Redis 缓存、会话和队列 |
 | `laravel-images/dev:7.4` | Nginx + PHP-FPM 7.4 + Node.js 22 | 旧项目的 PHP 和前端工具链 |
 | `laravel-images/dev:8.3` | Nginx + PHP-FPM 8.3 + Node.js 22 | CatchAdmin V5 的 PHP 和前端工具链 |
 
@@ -75,6 +75,8 @@ docker run --rm laravel-images/php:8.3 php -m
 ```
 
 ## 维护
+
+外部基础镜像和 Dockerfile 构建前端使用明确的版本标签，PHP 扩展源码按版本下载。PHP 8.3 的 Debian 软件包来自 `base/php/8.3/debian.sources` 中的日期快照。更新依赖版本后，重新构建对应的 Bake 目标。
 
 - `base/php/7.2/`、`base/php/7.4/` 和 `base/php/8.3/` 分别指定基础镜像和对应的扩展版本。7.2 和 7.4 使用基于原 Debian 版本的归档软件源。
 - `base/php/common/scripts/` 按系统依赖、PHP 内置扩展、第三方扩展三个构建步骤分开。修改共享扩展时，同时更新 `base/php/verify.php` 检查项。
