@@ -78,3 +78,22 @@ docker run -d --name laravel-mysql -p 127.0.0.1:3307:3306 \
 docker run -d --name laravel-redis -p 127.0.0.1:6380:6379 \
   -v laravel-redis-data:/data laravel-images/redis:7.4
 ```
+
+## 启动 Elasticsearch
+
+先在镜像仓库根目录运行 `docker buildx bake --load elasticsearch819`。在终端导出本地使用的 `ELASTIC_PASSWORD` 后，启动单节点服务。
+
+```sh
+docker run -d --name laravel-elasticsearch \
+  -p 127.0.0.1:9200:9200 \
+  -e discovery.type=single-node -e ELASTIC_PASSWORD \
+  -v laravel-elasticsearch-data:/usr/share/elasticsearch/data \
+  laravel-images/elasticsearch:8.19
+```
+
+容器启动后，复制它生成的 CA 证书，再使用 `elastic` 账号验证 HTTPS 连接。
+
+```sh
+docker cp laravel-elasticsearch:/usr/share/elasticsearch/config/certs/http_ca.crt ./elasticsearch-ca.crt
+curl --cacert ./elasticsearch-ca.crt --user elastic https://localhost:9200/_cluster/health
+```

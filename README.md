@@ -1,6 +1,6 @@
 # laravel-docker-image-build
 
-基于 Docker 官方镜像构建 Laravel 本地开发环境，提供 PHP CLI 和 Nginx + PHP-FPM 两种启动方式。PHP、Node.js 和 Nginx 可单独构建。组合镜像在同一个容器中运行 Nginx 和 PHP-FPM，并提供 Node.js 工具链。MySQL 和 Redis 作为独立的开发服务镜像。项目代码在运行容器时通过卷挂载。
+基于 Docker 官方镜像构建 Laravel 本地开发环境，提供 PHP CLI 和 Nginx + PHP-FPM 两种启动方式。PHP、Node.js 和 Nginx 可单独构建。组合镜像在同一个容器中运行 Nginx 和 PHP-FPM，并提供 Node.js 工具链。MySQL、Redis 和 Elasticsearch 作为独立的开发服务镜像。项目代码在运行容器时通过卷挂载。
 
 | 镜像 | 基础 | 用途 |
 | --- | --- | --- |
@@ -16,6 +16,7 @@
 | `laravel-images/node:22` | `node:22.24.0-bookworm-slim` | Node.js 22、npm、npx 和 Yarn Classic |
 | `laravel-images/mysql:8.4` | `mysql:8.4.13` | MySQL 8.4 LTS 数据库 |
 | `laravel-images/redis:7.4` | `redis:7.4.12-alpine` | Redis 缓存、会话和队列 |
+| `laravel-images/elasticsearch:8.19` | `docker.elastic.co/elasticsearch/elasticsearch:8.19.27` | Elasticsearch 搜索服务 |
 | `laravel-images/dev:7.2` | Nginx + PHP-FPM 7.2 + Node.js 22 | 使用 PHP 7.2 的旧项目 |
 | `laravel-images/dev:7.3` | Nginx + PHP-FPM 7.3 + Node.js 22 | 使用 PHP 7.3 的旧项目 |
 | `laravel-images/dev:7.4` | Nginx + PHP-FPM 7.4 + Node.js 22 | 使用 PHP 7.4 的旧项目 |
@@ -34,6 +35,7 @@ docker buildx bake --load php83      # 只构建 PHP 8.3
 docker buildx bake --load node22     # 只构建 Node.js 22
 docker buildx bake --load mysql84    # 只构建 MySQL 8.4
 docker buildx bake --load redis74    # 只构建 Redis 7.4
+docker buildx bake --load elasticsearch819  # 只构建 Elasticsearch 8.19
 docker buildx bake --load nginx      # 只构建 Nginx
 docker buildx bake --load fpm83      # 只构建 PHP-FPM 8.3
 docker buildx bake --load fpm74      # 只构建 PHP-FPM 7.4
@@ -94,7 +96,7 @@ docker run --rm laravel-images/php:8.3 php -m
 - `base/php/common/scripts/` 按系统依赖、PHP 内置扩展、第三方扩展三个构建步骤分开。修改共享扩展时，同时更新 `base/php/verify.php` 检查项。
 - `base/php/common/conf.d/` 保存开发参数和 Xdebug 配置。调整这里的配置会应用到两个版本。
 - `base/node/Dockerfile` 定义独立的 Node.js 环境。
-- `base/mysql/Dockerfile` 和 `base/redis/Dockerfile` 分别定义数据库和缓存镜像。
+- `base/mysql/`、`base/redis/` 和 `base/elasticsearch/` 分别定义数据库、缓存和搜索服务镜像。
 - `base/nginx/Dockerfile` 提供独立的 Nginx 镜像和供组合镜像复制的运行时。
 - `dev/nginx/` 管理 Laravel 的 Web 入口和 Nginx 启动命令。
 - `dev/php-fpm/` 配置 PHP-FPM 的 FastCGI 监听地址。

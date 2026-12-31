@@ -1,5 +1,5 @@
 group "default" {
-  targets = ["php72", "php73", "php74", "php83", "node22", "mysql84", "redis74", "nginx", "fpm", "dev"]
+  targets = ["php72", "php73", "php74", "php83", "node22", "mysql84", "redis74", "elasticsearch819", "nginx", "fpm", "dev"]
 }
 
 target "php72" {
@@ -39,6 +39,11 @@ target "mysql84" {
 target "redis74" {
   context = "base/redis"
   tags    = ["laravel-images/redis:7.4"]
+}
+
+target "elasticsearch819" {
+  context = "base/elasticsearch"
+  tags    = ["laravel-images/elasticsearch:8.19"]
 }
 
 target "nginx" {
