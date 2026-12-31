@@ -30,12 +30,12 @@ docker build -f base/php/7.4/Dockerfile -t laravel-docker/php:7.4 base/php
 docker build -f base/php/8.3/Dockerfile -t laravel-docker/php:8.3 base/php
 ```
 
-根目录的 Dockerfile 通过多阶段构建把 Node.js 工具链复制进 PHP 镜像。也可以在两个基础镜像已经加载到本地后直接构建组合镜像。
+`dev/Dockerfile` 通过多阶段构建把 Node.js 工具链复制进 PHP 镜像。也可以在两个基础镜像已经加载到本地后直接构建组合镜像。
 
 ```sh
 docker build -f base/node/Dockerfile -t laravel-docker/node:22 base/node
-docker build -t laravel-docker/dev:8.3 .
-docker build --build-arg PHP_IMAGE=laravel-docker/php:7.4 -t laravel-docker/dev:7.4 .
+docker build -t laravel-docker/dev:8.3 dev
+docker build --build-arg PHP_IMAGE=laravel-docker/php:7.4 -t laravel-docker/dev:7.4 dev
 ```
 
 ## 在 Laravel 项目中使用
@@ -81,4 +81,4 @@ docker run --rm laravel-docker/php:8.3 php -m
 - `base/php/common/scripts/` 按系统依赖、PHP 内置扩展、第三方扩展三个构建步骤分开。修改共享扩展时，同时更新 `base/php/verify.php` 检查项。
 - `base/php/common/conf.d/` 保存开发参数和 Xdebug 配置。调整这里的配置会应用到两个版本。
 - `base/node/Dockerfile` 定义独立的 Node.js 环境。
-- 根目录的 `Dockerfile` 定义组合镜像，`docker-bake.hcl` 负责关联基础镜像构建目标。
+- `dev/Dockerfile` 定义组合镜像，`docker-bake.hcl` 负责关联基础镜像构建目标。

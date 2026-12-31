@@ -21,7 +21,7 @@ target "node22" {
 
 target "dev" {
   name    = "dev${replace(php, ".", "")}"
-  context = "."
+  context = "dev"
   matrix = {
     php = ["7.4", "8.3"]
   }
