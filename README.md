@@ -1,16 +1,19 @@
 # laravel-docker-image-build
 
-基于 Docker 官方 PHP CLI 和 Node.js 镜像构建 Laravel 本地开发环境。PHP 和 Node.js 可以单独使用，也可以组合进同一个开发容器。MySQL 和 Redis 作为独立的开发服务镜像。项目代码在运行容器时通过卷挂载。
+基于 Docker 官方镜像构建 Laravel 本地开发环境，提供 PHP CLI 和 Nginx + PHP-FPM 两种启动方式。PHP、Node.js 和 Nginx 可单独构建。组合镜像在同一个容器中运行 Nginx 和 PHP-FPM，并提供 Node.js 工具链。MySQL 和 Redis 作为独立的开发服务镜像。项目代码在运行容器时通过卷挂载。
 
 | 镜像 | 基础 | 用途 |
 | --- | --- | --- |
 | `laravel-docker/php:7.4` | `php:7.4.33-cli-bullseye` | 使用 PHP 7.4 的旧项目 |
 | `laravel-docker/php:8.3` | `php:8.3-cli-bookworm` | CatchAdmin V5 及其他支持 PHP 8.3 的项目 |
+| `laravel-docker/php-fpm:7.4` | `php:7.4.33-fpm-bullseye` | PHP 7.4 FastCGI 进程 |
+| `laravel-docker/php-fpm:8.3` | `php:8.3-fpm-bookworm` | PHP 8.3 FastCGI 进程 |
+| `laravel-docker/nginx:stable` | `nginx:stable-alpine` | 提供独立的 Nginx 镜像和供组合镜像复制的运行时 |
 | `laravel-docker/node:22` | `node:22-bookworm-slim` | Node.js 22、npm、npx 和 Yarn Classic |
 | `laravel-docker/mysql:8.4` | `mysql:8.4` | MySQL 8.4 LTS 数据库 |
 | `laravel-docker/redis:7.4` | `redis:7.4-alpine` | Redis 缓存、会话和队列 |
-| `laravel-docker/dev:7.4` | PHP 7.4 + Node.js 22 | 旧项目的 PHP 和前端工具链 |
-| `laravel-docker/dev:8.3` | PHP 8.3 + Node.js 22 | CatchAdmin V5 的 PHP 和前端工具链 |
+| `laravel-docker/dev:7.4` | Nginx + PHP-FPM 7.4 + Node.js 22 | 旧项目的 PHP 和前端工具链 |
+| `laravel-docker/dev:8.3` | Nginx + PHP-FPM 8.3 + Node.js 22 | CatchAdmin V5 的 PHP 和前端工具链 |
 
 ## 构建
 
@@ -23,8 +26,11 @@ docker buildx bake --load php83      # 只构建 PHP 8.3
 docker buildx bake --load node22     # 只构建 Node.js 22
 docker buildx bake --load mysql84    # 只构建 MySQL 8.4
 docker buildx bake --load redis74    # 只构建 Redis 7.4
-docker buildx bake --load dev83      # 构建 PHP 8.3 + Node.js 22
-docker buildx bake --load dev74      # 构建 PHP 7.4 + Node.js 22
+docker buildx bake --load nginx      # 只构建 Nginx
+docker buildx bake --load fpm83      # 只构建 PHP-FPM 8.3
+docker buildx bake --load fpm74      # 只构建 PHP-FPM 7.4
+docker buildx bake --load dev83      # 组合镜像，PHP-FPM 8.3
+docker buildx bake --load dev74      # 组合镜像，PHP-FPM 7.4
 ```
 
 也可以直接使用版本目录中的 Dockerfile。两个 Dockerfile 的构建上下文都是 `base/php/`，以便访问共享脚本和配置。
@@ -34,12 +40,11 @@ docker build -f base/php/7.4/Dockerfile -t laravel-docker/php:7.4 base/php
 docker build -f base/php/8.3/Dockerfile -t laravel-docker/php:8.3 base/php
 ```
 
-`dev/Dockerfile` 通过多阶段构建把 Node.js 工具链复制进 PHP 镜像。也可以在两个基础镜像已经加载到本地后直接构建组合镜像。
+`dev/Dockerfile` 使用 Nginx、Node.js 和 PHP-FPM 三个基础镜像。基础镜像已加载到本机 Docker 时，可直接构建。
 
 ```sh
-docker build -f base/node/Dockerfile -t laravel-docker/node:22 base/node
 docker build -t laravel-docker/dev:8.3 dev
-docker build --build-arg PHP_IMAGE=laravel-docker/php:7.4 -t laravel-docker/dev:7.4 dev
+docker build --build-arg PHP_IMAGE=laravel-docker/php-fpm:7.4 -t laravel-docker/dev:7.4 dev
 ```
 
 ## 在 Laravel 项目中使用
@@ -61,6 +66,19 @@ docker run --rm -v "$PWD:/app" -w /app/web laravel-docker/dev:8.3 yarn install
 ```
 
 两版镜像的 Xdebug 默认关闭。调试时可传入 `-e XDEBUG_MODE=debug`。从 Docker Desktop 容器连接宿主机 IDE 时可同时传入 `-e XDEBUG_CONFIG=client_host=host.docker.internal`。
+
+## 在组合容器中使用 Nginx + PHP-FPM
+
+先为 Laravel 项目安装 Composer 依赖并配置 `.env`。在镜像仓库根目录运行 `docker buildx bake --load dev83`，然后在 Laravel 项目根目录运行以下命令。
+
+```sh
+docker run --rm --name laravel-dev \
+  --user "$(id -u):$(id -g)" \
+  -p 127.0.0.1:8080:8080 -v "$PWD:/app" \
+  laravel-docker/dev:8.3
+```
+
+打开 [http://127.0.0.1:8080](http://127.0.0.1:8080)。Nginx 的站点根目录是 `/app/public`，PHP-FPM 在同一容器内监听 `127.0.0.1:9000`。旧项目可构建 `dev74` 并使用 `laravel-docker/dev:7.4`。
 
 ## 启动 MySQL 和 Redis
 
@@ -99,4 +117,6 @@ docker run --rm laravel-docker/php:8.3 php -m
 - `base/php/common/conf.d/` 保存开发参数和 Xdebug 配置。调整这里的配置会应用到两个版本。
 - `base/node/Dockerfile` 定义独立的 Node.js 环境。
 - `base/mysql/Dockerfile` 和 `base/redis/Dockerfile` 分别定义数据库和缓存镜像。
+- `base/nginx/Dockerfile` 提供独立的 Nginx 镜像和供组合镜像复制的运行时。
+- `dev/nginx.conf` 配置 Laravel Web 入口，`dev/start-dev` 管理 Nginx 和 PHP-FPM 进程。
 - `dev/Dockerfile` 定义组合镜像，`docker-bake.hcl` 负责关联基础镜像构建目标。

@@ -1,7 +1,9 @@
 # syntax=docker/dockerfile:1
 
+ARG PHP_VARIANT=cli
+
 FROM composer:2.9 AS composer
-FROM php:7.4.33-cli-bullseye
+FROM php:7.4.33-${PHP_VARIANT}-bullseye
 
 COPY 7.4/sources.list /etc/apt/sources.list
 RUN --mount=type=bind,source=common/scripts/install-system-packages.sh,target=/tmp/install-system-packages.sh \

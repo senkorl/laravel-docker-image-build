@@ -1,7 +1,9 @@
 # syntax=docker/dockerfile:1
 
+ARG PHP_VARIANT=cli
+
 FROM composer:2.9 AS composer
-FROM php:8.3-cli-bookworm
+FROM php:8.3-${PHP_VARIANT}-bookworm
 
 RUN --mount=type=bind,source=common/scripts/install-system-packages.sh,target=/tmp/install-system-packages.sh \
     sh /tmp/install-system-packages.sh

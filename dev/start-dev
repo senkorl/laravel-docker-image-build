@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+
+pids=()
+
+stop_services() {
+    if (( ${#pids[@]} )); then
+        kill -s QUIT "${pids[@]}" 2>/dev/null || true
+        wait "${pids[@]}" || true
+    fi
+}
+
+trap 'stop_services; exit 0' TERM INT QUIT
+
+php-fpm --nodaemonize &
+pids+=("$!")
+
+nginx -g 'daemon off;' &
+pids+=("$!")
+
+status=0
+wait -n "${pids[@]}" || status=$?
+stop_services
+exit "$status"

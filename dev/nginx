@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+
+runtime=/opt/nginx-runtime
+exec "$runtime/lib/ld-musl.so.1" --library-path "$runtime/lib" \
+    "$runtime/bin/nginx" -p "$runtime/" -e stderr -c /etc/laravel-nginx.conf "$@"

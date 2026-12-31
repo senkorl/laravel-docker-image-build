@@ -1,5 +1,5 @@
 group "default" {
-  targets = ["php74", "php83", "node22", "mysql84", "redis74", "dev"]
+  targets = ["php74", "php83", "node22", "mysql84", "redis74", "nginx", "fpm", "dev"]
 }
 
 target "php74" {
@@ -29,6 +29,24 @@ target "redis74" {
   tags    = ["laravel-docker/redis:7.4"]
 }
 
+target "nginx" {
+  context = "base/nginx"
+  tags    = ["laravel-docker/nginx:stable"]
+}
+
+target "fpm" {
+  name       = "fpm${replace(php, ".", "")}"
+  context    = "base/php"
+  dockerfile = "${php}/Dockerfile"
+  matrix = {
+    php = ["7.4", "8.3"]
+  }
+  args = {
+    PHP_VARIANT = "fpm"
+  }
+  tags = ["laravel-docker/php-fpm:${php}"]
+}
+
 target "dev" {
   name    = "dev${replace(php, ".", "")}"
   context = "dev"
@@ -36,12 +54,14 @@ target "dev" {
     php = ["7.4", "8.3"]
   }
   contexts = {
-    node_base = "target:node22"
-    php_base  = "target:php${replace(php, ".", "")}"
+    node_base  = "target:node22"
+    nginx_base = "target:nginx"
+    php_base   = "target:fpm${replace(php, ".", "")}"
   }
   args = {
-    NODE_IMAGE = "node_base"
-    PHP_IMAGE  = "php_base"
+    NODE_IMAGE  = "node_base"
+    NGINX_IMAGE = "nginx_base"
+    PHP_IMAGE   = "php_base"
   }
   tags = ["laravel-docker/dev:${php}"]
 }
