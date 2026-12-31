@@ -15,7 +15,7 @@
 | `laravel-images/mysql:8.4` | `mysql:8.4.13` | MySQL 8.4 LTS 数据库 |
 | `laravel-images/redis:7.4` | `redis:7.4.12-alpine` | Redis 缓存、会话和队列 |
 | `laravel-images/dev:7.2` | Nginx + PHP-FPM 7.2 + Node.js 22 | 使用 PHP 7.2 的旧项目 |
-| `laravel-images/dev:7.4` | Nginx + PHP-FPM 7.4 + Node.js 22 | 旧项目的 PHP 和前端工具链 |
+| `laravel-images/dev:7.4` | Nginx + PHP-FPM 7.4 + Node.js 22 | 使用 PHP 7.4 的旧项目 |
 | `laravel-images/dev:8.3` | Nginx + PHP-FPM 8.3 + Node.js 22 | CatchAdmin V5 的 PHP 和前端工具链 |
 
 ## 构建
