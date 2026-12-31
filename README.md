@@ -7,6 +7,7 @@
 | `laravel-images/php:7.2` | `php:7.2.34-cli-buster` | 使用 PHP 7.2 的旧项目 |
 | `laravel-images/php:7.4` | `php:7.4.33-cli-bullseye` | 使用 PHP 7.4 的旧项目 |
 | `laravel-images/php:8.3` | `php:8.3-cli-bookworm` | CatchAdmin V5 及其他支持 PHP 8.3 的项目 |
+| `laravel-images/php-fpm:7.2` | `php:7.2.34-fpm-buster` | PHP 7.2 FastCGI 进程 |
 | `laravel-images/php-fpm:7.4` | `php:7.4.33-fpm-bullseye` | PHP 7.4 FastCGI 进程 |
 | `laravel-images/php-fpm:8.3` | `php:8.3-fpm-bookworm` | PHP 8.3 FastCGI 进程 |
 | `laravel-images/nginx:stable` | `nginx:stable-alpine` | 提供独立的 Nginx 镜像和供组合镜像复制的运行时 |
@@ -31,6 +32,7 @@ docker buildx bake --load redis74    # 只构建 Redis 7.4
 docker buildx bake --load nginx      # 只构建 Nginx
 docker buildx bake --load fpm83      # 只构建 PHP-FPM 8.3
 docker buildx bake --load fpm74      # 只构建 PHP-FPM 7.4
+docker buildx bake --load fpm72      # 只构建 PHP-FPM 7.2
 docker buildx bake --load dev83      # 组合镜像，PHP-FPM 8.3
 docker buildx bake --load dev74      # 组合镜像，PHP-FPM 7.4
 ```

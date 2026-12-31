@@ -45,7 +45,7 @@ target "fpm" {
   context    = "base/php"
   dockerfile = "${php}/Dockerfile"
   matrix = {
-    php = ["7.4", "8.3"]
+    php = ["7.2", "7.4", "8.3"]
   }
   args = {
     PHP_VARIANT = "fpm"
