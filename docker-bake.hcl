@@ -1,5 +1,5 @@
 group "default" {
-  targets = ["php74", "php83"]
+  targets = ["php74", "php83", "node22", "dev"]
 }
 
 target "php74" {
@@ -12,4 +12,26 @@ target "php83" {
   context    = "php"
   dockerfile = "8.3/Dockerfile"
   tags       = ["laravel-docker/php:8.3"]
+}
+
+target "node22" {
+  context = "node"
+  tags    = ["laravel-docker/node:22"]
+}
+
+target "dev" {
+  name    = "dev${replace(php, ".", "")}"
+  context = "."
+  matrix = {
+    php = ["7.4", "8.3"]
+  }
+  contexts = {
+    node_base = "target:node22"
+    php_base  = "target:php${replace(php, ".", "")}"
+  }
+  args = {
+    NODE_IMAGE = "node_base"
+    PHP_IMAGE  = "php_base"
+  }
+  tags = ["laravel-docker/dev:${php}"]
 }
