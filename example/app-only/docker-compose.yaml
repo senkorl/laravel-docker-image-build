@@ -2,7 +2,7 @@ x-laravel: &laravel
   user: "${LARAVEL_UID:-1000}:${LARAVEL_GID:-1000}"
   volumes:
     - .:/app
-  environment:
+  environment: &laravel-environment
     HOME: /tmp
     DB_CONNECTION: "${DB_CONNECTION:-mysql}"
     DB_URL:
@@ -20,15 +20,78 @@ x-laravel: &laravel
     QUEUE_CONNECTION: "${QUEUE_CONNECTION:-${QUEUE_DRIVER:-redis}}"
     QUEUE_DRIVER: "${QUEUE_DRIVER:-${QUEUE_CONNECTION:-redis}}"
 
+x-laravel-runtime: &laravel-runtime
+  <<: *laravel
+  depends_on:
+    init:
+      condition: service_completed_successfully
+
 services:
-  app:
+  init:
     <<: *laravel
+    image: "laravel-images/php:${LARAVEL_PHP_VERSION:-8.3}"
+    command:
+      - sh
+      - -ec
+      - |
+        test -f .env || cp .env.example .env
+        composer install --no-interaction --prefer-dist
+
+        php <<'PHP'
+        <?php
+        require 'vendor/autoload.php';
+
+        if (method_exists(Dotenv\Dotenv::class, 'createArrayBacked')) {
+            $$values = Dotenv\Dotenv::createArrayBacked(getcwd())->load();
+        } elseif (method_exists(Dotenv\Dotenv::class, 'create')) {
+            $$values = Dotenv\Dotenv::create(getcwd())->load();
+        } else {
+            $$values = (new Dotenv\Dotenv(getcwd()))->load();
+        }
+
+        $$existingKey = $$values['APP_KEY'] ?? $$_ENV['APP_KEY'] ?? '';
+        if (trim($$existingKey) !== '' || trim((string) getenv('APP_KEY')) !== '') {
+            exit(0);
+        }
+
+        $$app = require 'bootstrap/app.php';
+        $$kernel = $$app->make(Illuminate\Contracts\Console\Kernel::class);
+        if ($$kernel->call('key:generate', ['--show' => true, '--no-ansi' => true]) !== 0) {
+            throw new RuntimeException('Could not generate the Laravel application key.');
+        }
+
+        $$key = trim($$kernel->output());
+        if (!preg_match('~\Abase64:[A-Za-z0-9+/=]+\z~', $$key)) {
+            throw new RuntimeException('Unexpected Laravel application key format.');
+        }
+
+        $$contents = file_get_contents('.env');
+        $$entry = 'APP_KEY='.$$key;
+        $$updated = preg_replace('/^[ \t]*(?:export[ \t]+)?APP_KEY[ \t]*=[^\r\n]*/m', $$entry, $$contents, -1, $$matches);
+        if ($$matches === 0) {
+            $$updated = rtrim($$contents, "\r\n").PHP_EOL.$$entry.PHP_EOL;
+        }
+        if (file_put_contents('.env', $$updated, LOCK_EX) === false) {
+            throw new RuntimeException('Could not update .env with the application key.');
+        }
+        echo 'Laravel application key generated.', PHP_EOL;
+        PHP
+
+  app:
+    <<: *laravel-runtime
     image: "laravel-images/dev:${LARAVEL_PHP_VERSION:-8.3}"
+    environment:
+      <<: *laravel-environment
+      XDEBUG_MODE: "${XDEBUG_MODE:-debug}"
+      XDEBUG_TRIGGER: "1"
+      XDEBUG_CONFIG: "client_host=${XDEBUG_CLIENT_HOST:-host.docker.internal} client_port=${XDEBUG_CLIENT_PORT:-9003}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "127.0.0.1:${LARAVEL_HTTP_PORT:-8080}:8080"
 
   worker:
-    <<: *laravel
+    <<: *laravel-runtime
     image: "laravel-images/php:${LARAVEL_PHP_VERSION:-8.3}"
     command: ["php", "artisan", "queue:work"]
     restart: unless-stopped
