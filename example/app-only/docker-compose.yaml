@@ -4,6 +4,21 @@ x-laravel: &laravel
     - .:/app
   environment:
     HOME: /tmp
+    DB_CONNECTION: "${DB_CONNECTION:-mysql}"
+    DB_URL:
+    DATABASE_URL:
+    DB_HOST: "${DB_HOST:-db.test.example}"
+    DB_PORT: "${DB_PORT:-3306}"
+    DB_DATABASE: "${DB_DATABASE:-laravel}"
+    DB_USERNAME: "${DB_USERNAME:-laravel}"
+    DB_PASSWORD:
+    REDIS_URL:
+    REDIS_HOST: "${REDIS_HOST:-redis.test.example}"
+    REDIS_PORT: "${REDIS_PORT:-6379}"
+    REDIS_USERNAME:
+    REDIS_PASSWORD:
+    QUEUE_CONNECTION: "${QUEUE_CONNECTION:-${QUEUE_DRIVER:-redis}}"
+    QUEUE_DRIVER: "${QUEUE_DRIVER:-${QUEUE_CONNECTION:-redis}}"
 
 services:
   app:
