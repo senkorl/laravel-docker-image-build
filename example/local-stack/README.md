@@ -42,19 +42,25 @@ docker compose -f docker-compose.yaml up -d --wait worker
 
 `worker` 使用 PHP CLI 镜像运行 `php artisan queue:work`，队列连接取自项目的 `.env`。使用 Redis 队列时，设置 `QUEUE_CONNECTION=redis`。可用 `docker compose -f docker-compose.yaml logs -f worker` 查看日志。
 
-## 地址与配置
+## 应用地址
 
-应用通过容器网络访问 MySQL、Redis 和 Elasticsearch，数据保存在 Compose 的命名卷中。可在项目的 `.env` 或终端里设置 `LARAVEL_HTTP_PORT`、`LARAVEL_PHP_VERSION`、`LARAVEL_DB_DATABASE`、`LARAVEL_DB_USERNAME` 和 `LARAVEL_DB_PASSWORD`。MySQL 在首次初始化数据卷时读取数据库和账号设置。
-
-默认访问地址为 [http://127.0.0.1:8080](http://127.0.0.1:8080)。
+默认访问地址为 [http://127.0.0.1:8080](http://127.0.0.1:8080)。可在项目的 `.env` 或终端设置 `LARAVEL_HTTP_PORT` 和 `LARAVEL_PHP_VERSION`，选择宿主机端口和已构建的 PHP 版本。
 
 如果项目已有另一套正在运行的 Compose 服务，可在启动命令中加 `-p laravel-example`，使用独立的容器和卷。后续命令也使用相同的项目名。
 
-## 在 Laravel 中连接 Elasticsearch
+## 中间件连接
 
-Elasticsearch 在 Compose 网络中的地址是 `https://elasticsearch:9200`，用户名为 `elastic`。本地开发密码默认为 `elastic-local`，可以在首次启动前通过 `LARAVEL_ELASTICSEARCH_PASSWORD` 设置。
+以下地址供 Compose 网络内的 Laravel 容器使用。
 
-将 Elasticsearch 的 CA 证书复制到 Laravel 项目后，在所用客户端中配置 HTTPS 地址、认证信息和容器内的 CA 路径 `/app/elasticsearch-ca.crt`。
+| 服务 | 地址 | 默认配置 | Laravel 接入方式 |
+| --- | --- | --- | --- |
+| MySQL | `mysql:3306` | 数据库和用户名为 `laravel`，密码为 `laravel-local` | Compose 注入 `DB_*`。可通过 `LARAVEL_DB_DATABASE`、`LARAVEL_DB_USERNAME` 和 `LARAVEL_DB_PASSWORD` 自定义 |
+| Redis | `redis://redis:6379` | 默认免密码 | Compose 注入 `REDIS_URL`、`REDIS_HOST` 和 `REDIS_PORT` |
+| Elasticsearch | `https://elasticsearch:9200` | 用户名为 `elastic`，密码为 `elastic-local` | 在 Laravel 使用的搜索客户端配置地址、认证和 CA 证书。可在首次启动前设置 `LARAVEL_ELASTICSEARCH_PASSWORD` |
+
+三种服务都使用 Compose 命名卷保存数据。MySQL 在首次初始化数据卷时读取数据库和账号设置。
+
+配置 Elasticsearch 客户端前，把 CA 证书复制到 Laravel 项目根目录，然后使用容器内的路径 `/app/elasticsearch-ca.crt`。
 
 ```sh
 docker compose -f docker-compose.yaml cp elasticsearch:/usr/share/elasticsearch/config/certs/http_ca.crt ./elasticsearch-ca.crt
