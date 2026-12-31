@@ -1,6 +1,12 @@
 # laravel-docker-image-build
 
-基于 Docker 官方镜像构建 Laravel 本地开发环境，提供 PHP CLI 和 Nginx + PHP-FPM 两种启动方式。PHP、Node.js 和 Nginx 可单独构建。组合镜像在同一个容器中运行 Nginx 和 PHP-FPM，并提供 Node.js 工具链。MySQL、Redis 和 Elasticsearch 作为独立的开发服务镜像。项目代码在运行容器时通过卷挂载。
+构建 Laravel 本地开发所需的 Docker 镜像，包括 PHP CLI、PHP-FPM、Nginx、Node.js 和中间件镜像。`dev` 镜像将 Nginx、PHP-FPM 和 Node.js 组合在同一容器中。
+
+## 使用示例
+
+[查看 Laravel 使用示例](example/README.md)
+
+## 镜像
 
 | 镜像 | 基础 | 用途 |
 | --- | --- | --- |
@@ -64,10 +70,6 @@ docker build --build-arg PHP_IMAGE=laravel-images/php-fpm:7.4 -t laravel-images/
 docker build --build-arg PHP_IMAGE=laravel-images/php-fpm:7.3 -t laravel-images/dev:7.3 dev
 docker build --build-arg PHP_IMAGE=laravel-images/php-fpm:7.2 -t laravel-images/dev:7.2 dev
 ```
-
-## 使用示例
-
-[查看 Laravel 使用示例](example/README.md)
 
 ## PHP 扩展
 
