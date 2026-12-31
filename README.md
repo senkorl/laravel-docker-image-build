@@ -118,5 +118,8 @@ docker run --rm laravel-images/php:8.3 php -m
 - `base/node/Dockerfile` 定义独立的 Node.js 环境。
 - `base/mysql/Dockerfile` 和 `base/redis/Dockerfile` 分别定义数据库和缓存镜像。
 - `base/nginx/Dockerfile` 提供独立的 Nginx 镜像和供组合镜像复制的运行时。
-- `dev/nginx.conf` 配置 Laravel Web 入口，`dev/start-dev` 管理 Nginx 和 PHP-FPM 进程。
+- `dev/nginx/` 管理 Laravel 的 Web 入口和 Nginx 启动命令。
+- `dev/php-fpm/` 配置 PHP-FPM 的 FastCGI 监听地址。
+- `dev/node/` 在组合镜像中安装 npm、npx 和 Yarn 的命令入口。
+- `dev/runtime/` 管理容器内的 Nginx 和 PHP-FPM 进程。
 - `dev/Dockerfile` 定义组合镜像，`docker-bake.hcl` 负责关联基础镜像构建目标。

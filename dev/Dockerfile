@@ -11,16 +11,17 @@ FROM ${PHP_IMAGE} AS development
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
 COPY --from=node /opt/yarn /opt/yarn
+RUN --mount=type=bind,source=node/link-tools.sh,target=/tmp/link-node-tools.sh \
+    sh /tmp/link-node-tools.sh
+
 COPY --from=web /opt/nginx-runtime /opt/nginx-runtime
-COPY nginx.conf /etc/laravel-nginx.conf
-COPY zz-local-fastcgi.conf /usr/local/etc/php-fpm.d/
-COPY --chmod=755 nginx start-dev /usr/local/bin/
+COPY nginx/nginx.conf /etc/laravel-nginx.conf
+COPY --chmod=755 nginx/nginx /usr/local/bin/nginx
+
+COPY php-fpm/zz-local-fastcgi.conf /usr/local/etc/php-fpm.d/
+COPY --chmod=755 runtime/start-dev /usr/local/bin/start-dev
 
 RUN --mount=type=tmpfs,target=/tmp set -eu; \
-    ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm; \
-    ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx; \
-    ln -s /opt/yarn/bin/yarn /usr/local/bin/yarn; \
-    ln -s /opt/yarn/bin/yarnpkg /usr/local/bin/yarnpkg; \
     php-fpm --test; \
     nginx -t; \
     php --version; \
