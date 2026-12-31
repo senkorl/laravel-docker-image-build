@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
 
-ARG NODE_IMAGE=laravel-docker/node:22
-ARG NGINX_IMAGE=laravel-docker/nginx:stable
-ARG PHP_IMAGE=laravel-docker/php-fpm:8.3
+ARG NODE_IMAGE=laravel-docker-images/node:22
+ARG NGINX_IMAGE=laravel-docker-images/nginx:stable
+ARG PHP_IMAGE=laravel-docker-images/php-fpm:8.3
 
 FROM ${NODE_IMAGE} AS node
 FROM ${NGINX_IMAGE} AS web

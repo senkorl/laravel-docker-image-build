@@ -4,16 +4,16 @@
 
 | 镜像 | 基础 | 用途 |
 | --- | --- | --- |
-| `laravel-docker/php:7.4` | `php:7.4.33-cli-bullseye` | 使用 PHP 7.4 的旧项目 |
-| `laravel-docker/php:8.3` | `php:8.3-cli-bookworm` | CatchAdmin V5 及其他支持 PHP 8.3 的项目 |
-| `laravel-docker/php-fpm:7.4` | `php:7.4.33-fpm-bullseye` | PHP 7.4 FastCGI 进程 |
-| `laravel-docker/php-fpm:8.3` | `php:8.3-fpm-bookworm` | PHP 8.3 FastCGI 进程 |
-| `laravel-docker/nginx:stable` | `nginx:stable-alpine` | 提供独立的 Nginx 镜像和供组合镜像复制的运行时 |
-| `laravel-docker/node:22` | `node:22-bookworm-slim` | Node.js 22、npm、npx 和 Yarn Classic |
-| `laravel-docker/mysql:8.4` | `mysql:8.4` | MySQL 8.4 LTS 数据库 |
-| `laravel-docker/redis:7.4` | `redis:7.4-alpine` | Redis 缓存、会话和队列 |
-| `laravel-docker/dev:7.4` | Nginx + PHP-FPM 7.4 + Node.js 22 | 旧项目的 PHP 和前端工具链 |
-| `laravel-docker/dev:8.3` | Nginx + PHP-FPM 8.3 + Node.js 22 | CatchAdmin V5 的 PHP 和前端工具链 |
+| `laravel-docker-images/php:7.4` | `php:7.4.33-cli-bullseye` | 使用 PHP 7.4 的旧项目 |
+| `laravel-docker-images/php:8.3` | `php:8.3-cli-bookworm` | CatchAdmin V5 及其他支持 PHP 8.3 的项目 |
+| `laravel-docker-images/php-fpm:7.4` | `php:7.4.33-fpm-bullseye` | PHP 7.4 FastCGI 进程 |
+| `laravel-docker-images/php-fpm:8.3` | `php:8.3-fpm-bookworm` | PHP 8.3 FastCGI 进程 |
+| `laravel-docker-images/nginx:stable` | `nginx:stable-alpine` | 提供独立的 Nginx 镜像和供组合镜像复制的运行时 |
+| `laravel-docker-images/node:22` | `node:22-bookworm-slim` | Node.js 22、npm、npx 和 Yarn Classic |
+| `laravel-docker-images/mysql:8.4` | `mysql:8.4` | MySQL 8.4 LTS 数据库 |
+| `laravel-docker-images/redis:7.4` | `redis:7.4-alpine` | Redis 缓存、会话和队列 |
+| `laravel-docker-images/dev:7.4` | Nginx + PHP-FPM 7.4 + Node.js 22 | 旧项目的 PHP 和前端工具链 |
+| `laravel-docker-images/dev:8.3` | Nginx + PHP-FPM 8.3 + Node.js 22 | CatchAdmin V5 的 PHP 和前端工具链 |
 
 ## 构建
 
@@ -36,15 +36,15 @@ docker buildx bake --load dev74      # 组合镜像，PHP-FPM 7.4
 也可以直接使用版本目录中的 Dockerfile。两个 Dockerfile 的构建上下文都是 `base/php/`，以便访问共享脚本和配置。
 
 ```sh
-docker build -f base/php/7.4/Dockerfile -t laravel-docker/php:7.4 base/php
-docker build -f base/php/8.3/Dockerfile -t laravel-docker/php:8.3 base/php
+docker build -f base/php/7.4/Dockerfile -t laravel-docker-images/php:7.4 base/php
+docker build -f base/php/8.3/Dockerfile -t laravel-docker-images/php:8.3 base/php
 ```
 
 `dev/Dockerfile` 使用 Nginx、Node.js 和 PHP-FPM 三个基础镜像。基础镜像已加载到本机 Docker 时，可直接构建。
 
 ```sh
-docker build -t laravel-docker/dev:8.3 dev
-docker build --build-arg PHP_IMAGE=laravel-docker/php-fpm:7.4 -t laravel-docker/dev:7.4 dev
+docker build -t laravel-docker-images/dev:8.3 dev
+docker build --build-arg PHP_IMAGE=laravel-docker-images/php-fpm:7.4 -t laravel-docker-images/dev:7.4 dev
 ```
 
 ## 在 Laravel 项目中使用
@@ -52,17 +52,17 @@ docker build --build-arg PHP_IMAGE=laravel-docker/php-fpm:7.4 -t laravel-docker/
 在 Laravel 项目根目录运行。以下示例把容器的开发服务器映射到本机的 `8080` 端口。
 
 ```sh
-docker run --rm -v "$PWD:/app" laravel-docker/php:8.3 composer install
+docker run --rm -v "$PWD:/app" laravel-docker-images/php:8.3 composer install
 
 docker run --rm -it -p 127.0.0.1:8080:8000 -v "$PWD:/app" \
-  laravel-docker/php:8.3 php artisan serve --host=0.0.0.0 --port=8000
+  laravel-docker-images/php:8.3 php artisan serve --host=0.0.0.0 --port=8000
 ```
 
 使用组合镜像运行 CatchAdmin 时，可以在同一容器内安装后端和前端依赖。
 
 ```sh
-docker run --rm -v "$PWD:/app" laravel-docker/dev:8.3 composer install
-docker run --rm -v "$PWD:/app" -w /app/web laravel-docker/dev:8.3 yarn install
+docker run --rm -v "$PWD:/app" laravel-docker-images/dev:8.3 composer install
+docker run --rm -v "$PWD:/app" -w /app/web laravel-docker-images/dev:8.3 yarn install
 ```
 
 两版镜像的 Xdebug 默认关闭。调试时可传入 `-e XDEBUG_MODE=debug`。从 Docker Desktop 容器连接宿主机 IDE 时可同时传入 `-e XDEBUG_CONFIG=client_host=host.docker.internal`。
@@ -75,10 +75,10 @@ docker run --rm -v "$PWD:/app" -w /app/web laravel-docker/dev:8.3 yarn install
 docker run --rm --name laravel-dev \
   --user "$(id -u):$(id -g)" \
   -p 127.0.0.1:8080:8080 -v "$PWD:/app" \
-  laravel-docker/dev:8.3
+  laravel-docker-images/dev:8.3
 ```
 
-打开 [http://127.0.0.1:8080](http://127.0.0.1:8080)。Nginx 的站点根目录是 `/app/public`，PHP-FPM 在同一容器内监听 `127.0.0.1:9000`。旧项目可构建 `dev74` 并使用 `laravel-docker/dev:7.4`。
+打开 [http://127.0.0.1:8080](http://127.0.0.1:8080)。Nginx 的站点根目录是 `/app/public`，PHP-FPM 在同一容器内监听 `127.0.0.1:9000`。旧项目可构建 `dev74` 并使用 `laravel-docker-images/dev:7.4`。
 
 ## 启动 MySQL 和 Redis
 
@@ -87,10 +87,10 @@ docker run --rm --name laravel-dev \
 ```sh
 docker run -d --name laravel-mysql -p 127.0.0.1:3307:3306 \
   -e MYSQL_ROOT_PASSWORD -e MYSQL_DATABASE=laravel \
-  -v laravel-mysql-data:/var/lib/mysql laravel-docker/mysql:8.4
+  -v laravel-mysql-data:/var/lib/mysql laravel-docker-images/mysql:8.4
 
 docker run -d --name laravel-redis -p 127.0.0.1:6380:6379 \
-  -v laravel-redis-data:/data laravel-docker/redis:7.4
+  -v laravel-redis-data:/data laravel-docker-images/redis:7.4
 ```
 
 ## PHP 扩展
@@ -106,8 +106,8 @@ docker run -d --name laravel-redis -p 127.0.0.1:6380:6379 \
 每次构建会检查 Composer、扩展是否加载及数据库驱动是否存在，并实际执行 SQLite 查询、GD 能力检查、Imagick 图片创建和 ZIP 读写。构建完成后可查看模块列表。
 
 ```sh
-docker run --rm laravel-docker/php:7.4 php -m
-docker run --rm laravel-docker/php:8.3 php -m
+docker run --rm laravel-docker-images/php:7.4 php -m
+docker run --rm laravel-docker-images/php:8.3 php -m
 ```
 
 ## 维护
