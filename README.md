@@ -14,6 +14,7 @@
 | `laravel-images/node:22` | `node:22.24.0-bookworm-slim` | Node.js 22、npm、npx 和 Yarn Classic |
 | `laravel-images/mysql:8.4` | `mysql:8.4.13` | MySQL 8.4 LTS 数据库 |
 | `laravel-images/redis:7.4` | `redis:7.4.12-alpine` | Redis 缓存、会话和队列 |
+| `laravel-images/dev:7.2` | Nginx + PHP-FPM 7.2 + Node.js 22 | 使用 PHP 7.2 的旧项目 |
 | `laravel-images/dev:7.4` | Nginx + PHP-FPM 7.4 + Node.js 22 | 旧项目的 PHP 和前端工具链 |
 | `laravel-images/dev:8.3` | Nginx + PHP-FPM 8.3 + Node.js 22 | CatchAdmin V5 的 PHP 和前端工具链 |
 
@@ -35,6 +36,7 @@ docker buildx bake --load fpm74      # 只构建 PHP-FPM 7.4
 docker buildx bake --load fpm72      # 只构建 PHP-FPM 7.2
 docker buildx bake --load dev83      # 组合镜像，PHP-FPM 8.3
 docker buildx bake --load dev74      # 组合镜像，PHP-FPM 7.4
+docker buildx bake --load dev72      # 组合镜像，PHP-FPM 7.2
 ```
 
 也可以直接使用版本目录中的 Dockerfile。PHP 基础镜像 Dockerfile 的构建上下文都是 `base/php/`，以便访问共享脚本和配置。
@@ -50,6 +52,7 @@ docker build -f base/php/8.3/Dockerfile -t laravel-images/php:8.3 base/php
 ```sh
 docker build -t laravel-images/dev:8.3 dev
 docker build --build-arg PHP_IMAGE=laravel-images/php-fpm:7.4 -t laravel-images/dev:7.4 dev
+docker build --build-arg PHP_IMAGE=laravel-images/php-fpm:7.2 -t laravel-images/dev:7.2 dev
 ```
 
 ## 使用示例

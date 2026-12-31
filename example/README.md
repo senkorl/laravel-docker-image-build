@@ -64,7 +64,7 @@ docker run --rm --name laravel-dev \
   laravel-images/dev:8.3
 ```
 
-打开 [http://127.0.0.1:8080](http://127.0.0.1:8080)。Nginx 的站点根目录是 `/app/public`，PHP-FPM 在同一容器内监听 `127.0.0.1:9000`。旧项目可构建 `dev74` 并使用 `laravel-images/dev:7.4`。
+打开 [http://127.0.0.1:8080](http://127.0.0.1:8080)。Nginx 的站点根目录是 `/app/public`，PHP-FPM 在同一容器内监听 `127.0.0.1:9000`。使用 PHP 7.2 的项目可构建 `dev72` 并使用 `laravel-images/dev:7.2`；使用 PHP 7.4 的项目可构建 `dev74` 并使用 `laravel-images/dev:7.4`。
 
 ## 启动 MySQL 和 Redis
 

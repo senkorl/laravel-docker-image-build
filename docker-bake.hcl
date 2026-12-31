@@ -57,7 +57,7 @@ target "dev" {
   name    = "dev${replace(php, ".", "")}"
   context = "dev"
   matrix = {
-    php = ["7.4", "8.3"]
+    php = ["7.2", "7.4", "8.3"]
   }
   contexts = {
     node_base  = "target:node22"
