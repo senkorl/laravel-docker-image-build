@@ -1,11 +1,17 @@
 group "default" {
-  targets = ["php72", "php74", "php83", "node22", "mysql84", "redis74", "nginx", "fpm", "dev"]
+  targets = ["php72", "php73", "php74", "php83", "node22", "mysql84", "redis74", "nginx", "fpm", "dev"]
 }
 
 target "php72" {
   context    = "base/php"
   dockerfile = "7.2/Dockerfile"
   tags       = ["laravel-images/php:7.2"]
+}
+
+target "php73" {
+  context    = "base/php"
+  dockerfile = "7.3/Dockerfile"
+  tags       = ["laravel-images/php:7.3"]
 }
 
 target "php74" {
@@ -45,7 +51,7 @@ target "fpm" {
   context    = "base/php"
   dockerfile = "${php}/Dockerfile"
   matrix = {
-    php = ["7.2", "7.4", "8.3"]
+    php = ["7.2", "7.3", "7.4", "8.3"]
   }
   args = {
     PHP_VARIANT = "fpm"
@@ -57,7 +63,7 @@ target "dev" {
   name    = "dev${replace(php, ".", "")}"
   context = "dev"
   matrix = {
-    php = ["7.2", "7.4", "8.3"]
+    php = ["7.2", "7.3", "7.4", "8.3"]
   }
   contexts = {
     node_base  = "target:node22"
