@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+function verify(bool $condition, string $description): void
+{
+    if (!$condition) {
+        throw new RuntimeException($description);
+    }
+}
+
+$expectedVersion = $argv[1] ?? '';
+verify(strpos(PHP_VERSION, $expectedVersion.'.') === 0, 'Unexpected PHP version');
+
+$extensions = [
+    'bcmath', 'ctype', 'curl', 'dom', 'exif', 'fileinfo', 'filter', 'ftp', 'gd',
+    'gettext', 'gmp', 'hash', 'iconv', 'imagick', 'intl', 'json', 'libxml',
+    'mbstring', 'memcached', 'mysqli', 'openssl', 'pcntl', 'pcre', 'PDO',
+    'pdo_mysql', 'pdo_pgsql', 'pdo_sqlite', 'pgsql', 'posix', 'redis', 'session',
+    'SimpleXML', 'soap', 'sockets', 'sodium', 'sqlite3', 'tokenizer', 'xdebug',
+    'xml', 'xmlreader', 'xmlwriter', 'Zend OPcache', 'zip', 'zlib',
+];
+foreach ($extensions as $extension) {
+    verify(extension_loaded($extension), 'Missing extension: '.$extension);
+}
+
+$drivers = PDO::getAvailableDrivers();
+verify(array_diff(['mysql', 'pgsql', 'sqlite'], $drivers) === [], 'Missing PDO driver');
+verify((int) (new PDO('sqlite::memory:'))->query('SELECT 42')->fetchColumn() === 42, 'SQLite query failed');
+
+foreach (['FreeType Support', 'JPEG Support', 'PNG Support', 'WebP Support'] as $feature) {
+    verify(gd_info()[$feature] ?? false, 'GD feature missing: '.$feature);
+}
+$picture = new Imagick();
+$picture->newImage(1, 1, 'red', 'PNG');
+verify($picture->getImageFormat() === 'PNG', 'Imagick could not create a PNG');
+
+$zipPath = tempnam(sys_get_temp_dir(), 'smoke-');
+$zip = new ZipArchive();
+verify($zip->open($zipPath, ZipArchive::OVERWRITE) === true, 'Could not open ZIP archive');
+verify($zip->addFromString('test.txt', 'Laravel') && $zip->close(), 'Could not write ZIP archive');
+verify($zip->open($zipPath) === true && $zip->getFromName('test.txt') === 'Laravel', 'Could not read ZIP archive');
+$zip->close();
+unlink($zipPath);
+
+verify(ini_get('xdebug.mode') === 'off', 'Xdebug should be off by default');
+printf("PHP %s: %d extensions, PDO (%s), GD, Imagick, ZIP and Xdebug verified\n", PHP_VERSION, count($extensions), implode(', ', $drivers));
