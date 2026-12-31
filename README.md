@@ -1,4 +1,4 @@
-# Laravel Docker
+# laravel-docker-image-build
 
 基于 Docker 官方 PHP CLI 和 Node.js 镜像构建 Laravel 本地开发环境。PHP 和 Node.js 可以单独使用，也可以组合进同一个开发容器。项目代码在运行容器时通过卷挂载。
 
