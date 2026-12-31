@@ -49,11 +49,13 @@ Web 默认访问地址为 [http://127.0.0.1:8080](http://127.0.0.1:8080)。
 
 可通过 `LARAVEL_HTTP_PORT` 调整宿主机端口。
 
-`app` 默认开启 Xdebug。每个 Web 请求都会尝试连接宿主机 IDE 的 `9003` 端口。在 PhpStorm 中开启 PHP 调试监听，并把项目目录映射到容器内的 `/app`。需要关闭时，将 `XDEBUG_MODE` 设为 `off` 后重新执行启动命令。
+Web 和队列默认开启 Xdebug。每个 Web 请求都会尝试连接宿主机 IDE 的 `9003` 端口。在 PhpStorm 中开启 PHP 调试监听，并把项目目录映射到容器内的 `/app`。需要关闭时，将 `XDEBUG_MODE` 设为 `off` 后重新执行启动命令。
 
 ## 队列
 
 `worker` 通过 PHP CLI 运行 `php artisan queue:work`，队列连接由项目的 `.env` 决定。要使用本机 Redis 队列，在项目的 `.env` 中设置 `QUEUE_CONNECTION=redis`。
+
+调试队列时，先在 PhpStorm 开启监听，再启动 `worker`。如果它已使用当前配置运行，执行 `docker compose -f docker-compose.yaml restart worker`，让队列进程重新连接 IDE。
 
 ```sh
 docker compose -f docker-compose.yaml logs -f worker
