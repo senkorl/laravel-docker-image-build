@@ -3,19 +3,19 @@ group "default" {
 }
 
 target "php74" {
-  context    = "php"
+  context    = "base/php"
   dockerfile = "7.4/Dockerfile"
   tags       = ["laravel-docker/php:7.4"]
 }
 
 target "php83" {
-  context    = "php"
+  context    = "base/php"
   dockerfile = "8.3/Dockerfile"
   tags       = ["laravel-docker/php:8.3"]
 }
 
 target "node22" {
-  context = "node"
+  context = "base/node"
   tags    = ["laravel-docker/node:22"]
 }
 

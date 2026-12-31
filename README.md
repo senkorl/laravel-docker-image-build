@@ -23,17 +23,17 @@ docker buildx bake --load dev83      # 构建 PHP 8.3 + Node.js 22
 docker buildx bake --load dev74      # 构建 PHP 7.4 + Node.js 22
 ```
 
-也可以直接使用版本目录中的 Dockerfile。两个 Dockerfile 的构建上下文都是 `php/`，以便访问共享脚本和配置。
+也可以直接使用版本目录中的 Dockerfile。两个 Dockerfile 的构建上下文都是 `base/php/`，以便访问共享脚本和配置。
 
 ```sh
-docker build -f php/7.4/Dockerfile -t laravel-docker/php:7.4 php
-docker build -f php/8.3/Dockerfile -t laravel-docker/php:8.3 php
+docker build -f base/php/7.4/Dockerfile -t laravel-docker/php:7.4 base/php
+docker build -f base/php/8.3/Dockerfile -t laravel-docker/php:8.3 base/php
 ```
 
 根目录的 Dockerfile 通过多阶段构建把 Node.js 工具链复制进 PHP 镜像。也可以在两个基础镜像已经加载到本地后直接构建组合镜像。
 
 ```sh
-docker build -f node/Dockerfile -t laravel-docker/node:22 node
+docker build -f base/node/Dockerfile -t laravel-docker/node:22 base/node
 docker build -t laravel-docker/dev:8.3 .
 docker build --build-arg PHP_IMAGE=laravel-docker/php:7.4 -t laravel-docker/dev:7.4 .
 ```
@@ -77,8 +77,8 @@ docker run --rm laravel-docker/php:8.3 php -m
 
 ## 维护
 
-- `php/7.4/Dockerfile` 和 `php/8.3/Dockerfile` 分别指定基础镜像、该版本需补装的内置扩展和 Xdebug 版本。7.4 的 Debian 软件源配置放在同目录。
-- `php/common/scripts/` 按系统依赖、PHP 内置扩展、第三方扩展三个构建步骤分开。修改共享扩展时，同时更新 `php/verify.php` 检查项。
-- `php/common/conf.d/` 保存开发参数和 Xdebug 配置。调整这里的配置会应用到两个版本。
-- `node/Dockerfile` 定义独立的 Node.js 环境。
+- `base/php/7.4/Dockerfile` 和 `base/php/8.3/Dockerfile` 分别指定基础镜像、该版本需补装的内置扩展和 Xdebug 版本。7.4 的 Debian 软件源配置放在同目录。
+- `base/php/common/scripts/` 按系统依赖、PHP 内置扩展、第三方扩展三个构建步骤分开。修改共享扩展时，同时更新 `base/php/verify.php` 检查项。
+- `base/php/common/conf.d/` 保存开发参数和 Xdebug 配置。调整这里的配置会应用到两个版本。
+- `base/node/Dockerfile` 定义独立的 Node.js 环境。
 - 根目录的 `Dockerfile` 定义组合镜像，`docker-bake.hcl` 负责关联基础镜像构建目标。
