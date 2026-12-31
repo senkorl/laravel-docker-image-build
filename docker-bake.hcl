@@ -1,5 +1,5 @@
 group "default" {
-  targets = ["php74", "php83", "node22", "dev"]
+  targets = ["php74", "php83", "node22", "mysql84", "redis74", "dev"]
 }
 
 target "php74" {
@@ -17,6 +17,16 @@ target "php83" {
 target "node22" {
   context = "base/node"
   tags    = ["laravel-docker/node:22"]
+}
+
+target "mysql84" {
+  context = "base/mysql"
+  tags    = ["laravel-docker/mysql:8.4"]
+}
+
+target "redis74" {
+  context = "base/redis"
+  tags    = ["laravel-docker/redis:7.4"]
 }
 
 target "dev" {

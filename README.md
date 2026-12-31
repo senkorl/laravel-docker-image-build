@@ -1,12 +1,14 @@
 # laravel-docker-image-build
 
-基于 Docker 官方 PHP CLI 和 Node.js 镜像构建 Laravel 本地开发环境。PHP 和 Node.js 可以单独使用，也可以组合进同一个开发容器。项目代码在运行容器时通过卷挂载。
+基于 Docker 官方 PHP CLI 和 Node.js 镜像构建 Laravel 本地开发环境。PHP 和 Node.js 可以单独使用，也可以组合进同一个开发容器。MySQL 和 Redis 作为独立的开发服务镜像。项目代码在运行容器时通过卷挂载。
 
 | 镜像 | 基础 | 用途 |
 | --- | --- | --- |
 | `laravel-docker/php:7.4` | `php:7.4.33-cli-bullseye` | 使用 PHP 7.4 的旧项目 |
 | `laravel-docker/php:8.3` | `php:8.3-cli-bookworm` | CatchAdmin V5 及其他支持 PHP 8.3 的项目 |
 | `laravel-docker/node:22` | `node:22-bookworm-slim` | Node.js 22、npm、npx 和 Yarn Classic |
+| `laravel-docker/mysql:8.4` | `mysql:8.4` | MySQL 8.4 LTS 数据库 |
+| `laravel-docker/redis:7.4` | `redis:7.4-alpine` | Redis 缓存、会话和队列 |
 | `laravel-docker/dev:7.4` | PHP 7.4 + Node.js 22 | 旧项目的 PHP 和前端工具链 |
 | `laravel-docker/dev:8.3` | PHP 8.3 + Node.js 22 | CatchAdmin V5 的 PHP 和前端工具链 |
 
@@ -19,6 +21,8 @@ docker buildx bake --load            # 构建全部镜像
 docker buildx bake --load php74      # 只构建 PHP 7.4
 docker buildx bake --load php83      # 只构建 PHP 8.3
 docker buildx bake --load node22     # 只构建 Node.js 22
+docker buildx bake --load mysql84    # 只构建 MySQL 8.4
+docker buildx bake --load redis74    # 只构建 Redis 7.4
 docker buildx bake --load dev83      # 构建 PHP 8.3 + Node.js 22
 docker buildx bake --load dev74      # 构建 PHP 7.4 + Node.js 22
 ```
@@ -58,6 +62,19 @@ docker run --rm -v "$PWD:/app" -w /app/web laravel-docker/dev:8.3 yarn install
 
 两版镜像的 Xdebug 默认关闭。调试时可传入 `-e XDEBUG_MODE=debug`。从 Docker Desktop 容器连接宿主机 IDE 时可同时传入 `-e XDEBUG_CONFIG=client_host=host.docker.internal`。
 
+## 启动 MySQL 和 Redis
+
+先在终端导出本地开发用的 `MYSQL_ROOT_PASSWORD`，再运行以下命令。示例使用宿主机端口 `3307` 和 `6380`。
+
+```sh
+docker run -d --name laravel-mysql -p 127.0.0.1:3307:3306 \
+  -e MYSQL_ROOT_PASSWORD -e MYSQL_DATABASE=laravel \
+  -v laravel-mysql-data:/var/lib/mysql laravel-docker/mysql:8.4
+
+docker run -d --name laravel-redis -p 127.0.0.1:6380:6379 \
+  -v laravel-redis-data:/data laravel-docker/redis:7.4
+```
+
 ## PHP 扩展
 
 | 用途 | 扩展 |
@@ -81,4 +98,5 @@ docker run --rm laravel-docker/php:8.3 php -m
 - `base/php/common/scripts/` 按系统依赖、PHP 内置扩展、第三方扩展三个构建步骤分开。修改共享扩展时，同时更新 `base/php/verify.php` 检查项。
 - `base/php/common/conf.d/` 保存开发参数和 Xdebug 配置。调整这里的配置会应用到两个版本。
 - `base/node/Dockerfile` 定义独立的 Node.js 环境。
+- `base/mysql/Dockerfile` 和 `base/redis/Dockerfile` 分别定义数据库和缓存镜像。
 - `dev/Dockerfile` 定义组合镜像，`docker-bake.hcl` 负责关联基础镜像构建目标。
