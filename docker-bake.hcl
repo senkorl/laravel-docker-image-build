@@ -1,5 +1,11 @@
 group "default" {
-  targets = ["php74", "php83", "node22", "mysql84", "redis74", "nginx", "fpm", "dev"]
+  targets = ["php72", "php74", "php83", "node22", "mysql84", "redis74", "nginx", "fpm", "dev"]
+}
+
+target "php72" {
+  context    = "base/php"
+  dockerfile = "7.2/Dockerfile"
+  tags       = ["laravel-images/php:7.2"]
 }
 
 target "php74" {

@@ -4,6 +4,7 @@
 
 | 镜像 | 基础 | 用途 |
 | --- | --- | --- |
+| `laravel-images/php:7.2` | `php:7.2.34-cli-buster` | 使用 PHP 7.2 的旧项目 |
 | `laravel-images/php:7.4` | `php:7.4.33-cli-bullseye` | 使用 PHP 7.4 的旧项目 |
 | `laravel-images/php:8.3` | `php:8.3-cli-bookworm` | CatchAdmin V5 及其他支持 PHP 8.3 的项目 |
 | `laravel-images/php-fpm:7.4` | `php:7.4.33-fpm-bullseye` | PHP 7.4 FastCGI 进程 |
@@ -21,6 +22,7 @@
 
 ```sh
 docker buildx bake --load            # 构建全部镜像
+docker buildx bake --load php72      # 只构建 PHP 7.2
 docker buildx bake --load php74      # 只构建 PHP 7.4
 docker buildx bake --load php83      # 只构建 PHP 8.3
 docker buildx bake --load node22     # 只构建 Node.js 22
@@ -33,9 +35,10 @@ docker buildx bake --load dev83      # 组合镜像，PHP-FPM 8.3
 docker buildx bake --load dev74      # 组合镜像，PHP-FPM 7.4
 ```
 
-也可以直接使用版本目录中的 Dockerfile。两个 Dockerfile 的构建上下文都是 `base/php/`，以便访问共享脚本和配置。
+也可以直接使用版本目录中的 Dockerfile。PHP 基础镜像 Dockerfile 的构建上下文都是 `base/php/`，以便访问共享脚本和配置。
 
 ```sh
+docker build -f base/php/7.2/Dockerfile -t laravel-images/php:7.2 base/php
 docker build -f base/php/7.4/Dockerfile -t laravel-images/php:7.4 base/php
 docker build -f base/php/8.3/Dockerfile -t laravel-images/php:8.3 base/php
 ```
@@ -64,13 +67,14 @@ docker build --build-arg PHP_IMAGE=laravel-images/php-fpm:7.4 -t laravel-images/
 每次构建会检查 Composer、扩展是否加载及数据库驱动是否存在，并实际执行 SQLite 查询、GD 能力检查、Imagick 图片创建和 ZIP 读写。构建完成后可查看模块列表。
 
 ```sh
+docker run --rm laravel-images/php:7.2 php -m
 docker run --rm laravel-images/php:7.4 php -m
 docker run --rm laravel-images/php:8.3 php -m
 ```
 
 ## 维护
 
-- `base/php/7.4/Dockerfile` 和 `base/php/8.3/Dockerfile` 分别指定基础镜像、该版本需补装的内置扩展和 Xdebug 版本。7.4 的 Debian 软件源配置放在同目录。
+- `base/php/7.2/`、`base/php/7.4/` 和 `base/php/8.3/` 分别指定基础镜像和对应的扩展版本。7.2 和 7.4 使用基于原 Debian 版本的归档软件源。
 - `base/php/common/scripts/` 按系统依赖、PHP 内置扩展、第三方扩展三个构建步骤分开。修改共享扩展时，同时更新 `base/php/verify.php` 检查项。
 - `base/php/common/conf.d/` 保存开发参数和 Xdebug 配置。调整这里的配置会应用到两个版本。
 - `base/node/Dockerfile` 定义独立的 Node.js 环境。

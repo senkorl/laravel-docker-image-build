@@ -14,9 +14,10 @@ download_extension() {
 }
 
 xdebug_version=$1
+redis_version=${2:-6.1.0}
 docker-php-source extract
 
-download_extension redis https://codeload.github.com/phpredis/phpredis/tar.gz/refs/tags/6.1.0
+download_extension redis "https://codeload.github.com/phpredis/phpredis/tar.gz/refs/tags/$redis_version"
 download_extension memcached https://codeload.github.com/php-memcached-dev/php-memcached/tar.gz/refs/tags/v3.3.0
 download_extension imagick https://codeload.github.com/Imagick/imagick/tar.gz/refs/tags/3.8.0
 download_extension xdebug "https://codeload.github.com/xdebug/xdebug/tar.gz/refs/tags/$xdebug_version"
