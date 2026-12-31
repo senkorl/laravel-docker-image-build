@@ -1,6 +1,6 @@
 # Laravel 本地开发环境
 
-使用本机的 MySQL、Redis 和 Elasticsearch 运行 Laravel，同时启动队列 worker。
+Laravel 应用、队列 worker、MySQL、Redis 和 Elasticsearch 都在本机 Docker 运行。
 
 ## 准备项目
 

@@ -1,6 +1,6 @@
-# 仅启动 Laravel 应用
+# 本地应用连接测试中间件
 
-用于在本地运行 Laravel 的 `app` 容器。数据库、Redis、Elasticsearch 和队列连接从项目的 `.env` 读取。
+在本机 Docker 运行 Laravel 的 `app` 容器。应用通过项目的 `.env` 连接测试环境的数据库、Redis、Elasticsearch 等中间件。
 
 ## 准备项目
 
