@@ -5,33 +5,33 @@ group "default" {
 target "php74" {
   context    = "base/php"
   dockerfile = "7.4/Dockerfile"
-  tags       = ["laravel-docker-images/php:7.4"]
+  tags       = ["laravel-images/php:7.4"]
 }
 
 target "php83" {
   context    = "base/php"
   dockerfile = "8.3/Dockerfile"
-  tags       = ["laravel-docker-images/php:8.3"]
+  tags       = ["laravel-images/php:8.3"]
 }
 
 target "node22" {
   context = "base/node"
-  tags    = ["laravel-docker-images/node:22"]
+  tags    = ["laravel-images/node:22"]
 }
 
 target "mysql84" {
   context = "base/mysql"
-  tags    = ["laravel-docker-images/mysql:8.4"]
+  tags    = ["laravel-images/mysql:8.4"]
 }
 
 target "redis74" {
   context = "base/redis"
-  tags    = ["laravel-docker-images/redis:7.4"]
+  tags    = ["laravel-images/redis:7.4"]
 }
 
 target "nginx" {
   context = "base/nginx"
-  tags    = ["laravel-docker-images/nginx:stable"]
+  tags    = ["laravel-images/nginx:stable"]
 }
 
 target "fpm" {
@@ -44,7 +44,7 @@ target "fpm" {
   args = {
     PHP_VARIANT = "fpm"
   }
-  tags = ["laravel-docker-images/php-fpm:${php}"]
+  tags = ["laravel-images/php-fpm:${php}"]
 }
 
 target "dev" {
@@ -63,5 +63,5 @@ target "dev" {
     NGINX_IMAGE = "nginx_base"
     PHP_IMAGE   = "php_base"
   }
-  tags = ["laravel-docker-images/dev:${php}"]
+  tags = ["laravel-images/dev:${php}"]
 }
