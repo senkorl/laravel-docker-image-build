@@ -7,7 +7,12 @@ FROM php:7.4.33-${PHP_VARIANT}-bullseye
 COPY 7.4/sources.list /etc/apt/sources.list
 
 RUN --mount=type=bind,source=common/scripts,target=/tmp/php-scripts \
-    sh /tmp/php-scripts/install-extensions.sh 6.1.0 opcache
+    set -eu; \
+    base_packages=$(apt-mark showmanual); \
+    sh /tmp/php-scripts/install-system-packages.sh; \
+    sh /tmp/php-scripts/install-bundled-extensions.sh opcache; \
+    sh /tmp/php-scripts/install-third-party-extensions.sh 6.1.0; \
+    sh /tmp/php-scripts/purge-build-deps.sh "$base_packages"
 
 COPY common/conf.d/zz-runtime.ini /usr/local/etc/php/conf.d/
 ENV PHP_DISPLAY_ERRORS=0

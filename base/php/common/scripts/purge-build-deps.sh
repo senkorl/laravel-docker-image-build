@@ -1,15 +1,8 @@
 #!/bin/sh
 set -eu
 
-scripts_dir=$(dirname "$0")
-redis_version=$1
-shift
-base_packages=$(apt-mark showmanual)
+base_packages=$1
 build_packages="$(printf '%s' "$PHPIZE_DEPS" | tr '[:space:]' ' ') libc6-dev"
-
-sh "$scripts_dir/install-system-packages.sh"
-sh "$scripts_dir/install-bundled-extensions.sh" "$@"
-sh "$scripts_dir/install-third-party-extensions.sh" "$redis_version"
 
 # Keep the base packages and the libraries used by PHP, then remove build dependencies.
 apt-mark auto '.*' >/dev/null

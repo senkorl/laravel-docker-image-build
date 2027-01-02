@@ -80,7 +80,7 @@ docker run --rm senkorl/php:8.3 php -m
 外部基础镜像和 Dockerfile 构建前端使用明确的版本标签，PHP 扩展源码按版本下载。PHP 8.3 的 Debian 软件包来自 `base/php/8.3/debian.sources` 中的日期快照。更新依赖版本后，重新构建对应的 Bake 目标。
 
 - `base/php/` 下的各版本目录指定对应的基础镜像和扩展版本。PHP 7.2 和 7.3 共用 `base/php/common/apt/buster.list` 中的 Debian Buster 归档软件源。
-- `base/php/common/scripts/` 分别安装系统包、PHP 内置扩展和第三方扩展。`install-extensions.sh` 串联三个脚本，并在同一个构建层清理编译依赖。修改共享扩展时，同时更新 `base/php/verify.php` 检查项。
+- `base/php/common/scripts/` 分别提供系统包、PHP 内置扩展、第三方扩展的安装脚本，以及编译依赖清理脚本。各版本的 Dockerfile 在同一个 `RUN` 中依次调用这些脚本。修改共享扩展时，同时更新 `base/php/verify.php` 检查项。
 - `base/php/common/conf.d/` 保存 PHP CLI 和 PHP-FPM 共用的运行参数。
 - `base/node/Dockerfile` 定义独立的 Node.js 环境。
 - `base/mysql/`、`base/redis/` 和 `base/elasticsearch/` 分别定义数据库、缓存和搜索服务镜像。
