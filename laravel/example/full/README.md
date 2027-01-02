@@ -1,4 +1,4 @@
-# 本地服务
+# full
 
 在本机 Docker 中运行 Laravel Web、队列、MySQL、Redis 和 Elasticsearch。
 

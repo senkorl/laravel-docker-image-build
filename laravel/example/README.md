@@ -6,8 +6,8 @@
 
 | 示例 | 依赖服务来源 | 本机启动的服务 |
 | --- | --- | --- |
-| [remote-services](remote-services/README.md) | 连接远程测试环境已有的服务 | init、app、worker |
-| [local-services](local-services/README.md) | 由 Compose 在本机启动依赖服务 | init、app、worker、MySQL、Redis、Elasticsearch |
+| [app](app/README.md) | 连接远程测试环境已有的服务 | init、app、worker |
+| [full](full/README.md) | 由 Compose 在本机启动依赖服务 | init、app、worker、MySQL、Redis、Elasticsearch |
 
 选择一个示例，将该目录里的 `docker-compose.yaml` 复制到 Laravel 项目根目录。
 

@@ -1,4 +1,4 @@
-# 远程服务
+# app
 
 在本机 Docker 中运行 Laravel Web 和队列，连接远程测试环境的数据库、Redis 等服务。
 
