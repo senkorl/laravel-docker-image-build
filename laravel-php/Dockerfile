@@ -30,8 +30,13 @@ COPY --from=composer:2.9.8 /usr/bin/composer /usr/local/bin/composer
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
 COPY --from=node /opt/yarn /opt/yarn
-RUN --mount=type=bind,source=install-dev-tools.sh,target=/tmp/install-dev-tools.sh set -eu; \
-    sh /tmp/install-dev-tools.sh; \
+RUN --mount=type=bind,source=install-xdebug.sh,target=/tmp/install-xdebug.sh \
+    --mount=type=bind,source=link-node-tools.sh,target=/tmp/link-node-tools.sh set -eu; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends $PHPIZE_DEPS git unzip; \
+    rm -rf /var/lib/apt/lists/*; \
+    sh /tmp/install-xdebug.sh; \
+    sh /tmp/link-node-tools.sh; \
     composer --version; \
     node --version; \
     npm --version; \

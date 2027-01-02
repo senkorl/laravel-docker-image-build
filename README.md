@@ -95,13 +95,13 @@ docker run --rm senkorl/php:8.3 php -m
 外部基础镜像和 Dockerfile 构建前端使用明确的版本标签，PHP 扩展源码按版本下载。PHP 8.3 的 Debian 软件包来自 `base/php/8.3/debian.sources` 中的日期快照。更新依赖版本后，重新构建对应的 Bake 目标。
 
 - `base/php/` 下的各版本目录指定对应的基础镜像和扩展版本。PHP 7.2 和 7.3 共用 `base/php/common/apt/buster.list` 中的 Debian Buster 归档软件源。
-- `base/php/common/scripts/install-extensions.sh` 安装运行扩展并保留所需的系统库。修改共享扩展时，同时更新 `base/php/verify.php` 检查项。
+- `base/php/common/scripts/` 分别安装系统包、PHP 内置扩展和第三方扩展。`install-extensions.sh` 串联三个脚本，并在同一个构建层清理编译依赖。修改共享扩展时，同时更新 `base/php/verify.php` 检查项。
 - `base/php/common/conf.d/` 保存 PHP CLI 和 PHP-FPM 共用的运行参数。
 - `base/node/Dockerfile` 定义独立的 Node.js 环境。
 - `base/mysql/`、`base/redis/` 和 `base/elasticsearch/` 分别定义数据库、缓存和搜索服务镜像。
 - `base/nginx/Dockerfile` 提供独立的 Nginx 镜像和供组合镜像复制的运行时。
 - `laravel-php/nginx/` 管理 Laravel 的 Web 入口和 Nginx 启动命令。
 - `laravel-php/php-fpm/` 配置 PHP-FPM 的 FastCGI 监听地址。
-- `laravel-php/install-dev-tools.sh` 为最终开发版安装 Xdebug、开发软件包和 Node.js 命令入口。
+- `laravel-php/install-xdebug.sh` 和 `laravel-php/link-node-tools.sh` 在最终开发版分别安装 Xdebug 和创建 Node.js 命令入口。
 - `laravel-php/runtime/` 管理容器内的 Nginx 和 PHP-FPM 进程。
 - `laravel-php/Dockerfile` 定义共用的 Web 层和两个镜像目标，`docker-bake.hcl` 为两版关联同版本的 PHP-FPM 基础镜像。

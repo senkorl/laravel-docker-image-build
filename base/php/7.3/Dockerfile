@@ -6,8 +6,8 @@ FROM php:7.3.33-${PHP_VARIANT}-buster
 
 COPY common/apt/buster.list /etc/apt/sources.list
 
-RUN --mount=type=bind,source=common/scripts/install-extensions.sh,target=/tmp/install-extensions.sh \
-    sh /tmp/install-extensions.sh 5.3.7 opcache
+RUN --mount=type=bind,source=common/scripts,target=/tmp/php-scripts \
+    sh /tmp/php-scripts/install-extensions.sh 5.3.7 opcache
 
 COPY common/conf.d/zz-runtime.ini /usr/local/etc/php/conf.d/
 ENV PHP_DISPLAY_ERRORS=0
