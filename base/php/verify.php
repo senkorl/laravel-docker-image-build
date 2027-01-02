@@ -24,6 +24,12 @@ foreach ($extensions as $extension) {
     verify(extension_loaded($extension), 'Missing extension: '.$extension);
 }
 
+$gbk = iconv('UTF-8', 'GBK', '中文');
+verify($gbk === "\xd6\xd0\xce\xc4" && iconv('GBK', 'UTF-8', $gbk) === '中文', 'iconv UTF-8/GBK conversion failed');
+$ascii = iconv('UTF-8', 'ASCII//TRANSLIT', 'café');
+verify($ascii !== false && $ascii !== '', 'iconv ASCII transliteration failed');
+verify(iconv('UTF-8', 'ASCII//IGNORE', 'A😀B') === 'AB', 'iconv ASCII ignore failed');
+
 $drivers = PDO::getAvailableDrivers();
 verify(array_diff(['mysql', 'pgsql', 'sqlite'], $drivers) === [], 'Missing PDO driver');
 verify((int) (new PDO('sqlite::memory:'))->query('SELECT 42')->fetchColumn() === 42, 'SQLite query failed');
@@ -52,4 +58,4 @@ verify(!extension_loaded('xdebug'), 'Xdebug belongs in the Laravel development i
 foreach (explode(PATH_SEPARATOR, (string) getenv('PATH')) as $directory) {
     verify(!is_executable($directory.'/composer'), 'Composer belongs in the Laravel development image');
 }
-printf("PHP %s: %d runtime extensions, PDO (%s), GD, Imagick and ZIP verified\n", PHP_VERSION, count($extensions), implode(', ', $drivers));
+printf("PHP %s: %d runtime extensions, iconv, PDO (%s), GD, Imagick and ZIP verified\n", PHP_VERSION, count($extensions), implode(', ', $drivers));
