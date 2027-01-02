@@ -90,9 +90,9 @@ target "laravel-nginx-php-fpm" {
   context = "laravel/nginx-php-fpm"
   matrix = {
     php    = ["7.2", "7.3", "7.4", "8.3"]
-    suffix = ["", "-dev"]
+    suffix = ["", "-prod"]
   }
-  target = suffix == "" ? "production" : "development"
+  target = suffix == "" ? "development" : "production"
   contexts = {
     nginx_base = "target:nginx"
     php_base   = "target:fpm${replace(php, ".", "")}"
@@ -101,5 +101,5 @@ target "laravel-nginx-php-fpm" {
     NGINX_IMAGE = "nginx_base"
     PHP_IMAGE   = "php_base"
   }
-  tags = ["senkorl/laravel-nginx-php-fpm:${php}-${suffix == "" ? "prod" : "dev"}"]
+  tags = ["senkorl/laravel-nginx-php-fpm:${php}${suffix == "" ? "-dev" : suffix}"]
 }

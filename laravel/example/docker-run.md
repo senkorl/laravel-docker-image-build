@@ -13,7 +13,7 @@ docker run --rm -it -p 127.0.0.1:8080:8000 -v "$PWD:/app" \
 
 ## 本地开发版
 
-已有 Composer 依赖和 `.env` 的项目可以直接运行组合镜像。在镜像仓库根目录运行 `docker buildx bake --load laravel-nginx-php-fpm-dev83`，然后在 Laravel 项目根目录运行以下命令。
+已有 Composer 依赖和 `.env` 的项目可以直接运行组合镜像。在镜像仓库根目录运行 `docker buildx bake --load laravel-nginx-php-fpm83`，然后在 Laravel 项目根目录运行以下命令。
 
 ```sh
 docker run --rm --name laravel-nginx-php-fpm \
@@ -22,7 +22,7 @@ docker run --rm --name laravel-nginx-php-fpm \
   senkorl/laravel-nginx-php-fpm:8.3-dev
 ```
 
-打开 [http://127.0.0.1:8080](http://127.0.0.1:8080)。Nginx 的站点根目录是 `/app/public`，并通过容器内的 Unix socket `/tmp/laravel-nginx-php-fpm/fpm.sock` 连接 PHP-FPM。旧项目可按 PHP 版本构建 `laravel-nginx-php-fpm-dev72`、`laravel-nginx-php-fpm-dev73` 或 `laravel-nginx-php-fpm-dev74`，并使用对应的 `senkorl/laravel-nginx-php-fpm:<PHP 版本>-dev` 镜像标签。
+打开 [http://127.0.0.1:8080](http://127.0.0.1:8080)。Nginx 的站点根目录是 `/app/public`，并通过容器内的 Unix socket `/tmp/laravel-nginx-php-fpm/fpm.sock` 连接 PHP-FPM。旧项目可按 PHP 版本构建 `laravel-nginx-php-fpm72`、`laravel-nginx-php-fpm73` 或 `laravel-nginx-php-fpm74`，并使用对应的 `senkorl/laravel-nginx-php-fpm:<PHP 版本>-dev` 镜像标签。
 
 PHP CLI、PHP-FPM 和组合镜像默认记录 PHP 错误日志，并关闭错误显示。本地调试时可传入 `-e PHP_DISPLAY_ERRORS=1`，两个本地 Compose 示例默认会开启。Laravel 自身的错误页由应用的 `APP_DEBUG` 控制。
 

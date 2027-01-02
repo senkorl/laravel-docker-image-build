@@ -14,19 +14,13 @@
 
 ### Bake
 
-在仓库根目录运行。Bake 目标会选择 Dockerfile 阶段和镜像标签。
+在仓库根目录运行。Web 目标默认构建开发版，带 `-prod` 的目标选择生产阶段。
 
 ```sh
-docker buildx bake --load laravel-install83          # PHP 8.3 安装镜像
-docker buildx bake --load laravel-nginx-php-fpm-dev83  # PHP 8.3 开发版
-
-# PHP 8.3 生产版，显式指定 production 阶段
-docker buildx bake --load \
-  --set 'laravel-nginx-php-fpm83.target=production' \
-  laravel-nginx-php-fpm83
+docker buildx bake --load laravel-install83           # PHP 8.3 安装镜像
+docker buildx bake --load laravel-nginx-php-fpm83      # PHP 8.3 开发版
+docker buildx bake --load laravel-nginx-php-fpm-prod83 # PHP 8.3 生产版
 ```
-
-`laravel-nginx-php-fpm83` 已配置 `target = "production"`，也可以直接运行 `docker buildx bake --load laravel-nginx-php-fpm83`。
 
 PHP 7.2、7.3 和 7.4 使用相应的 `72`、`73` 和 `74` 后缀。
 
