@@ -22,15 +22,15 @@ docker buildx bake --load laravel-nginx-php-fpm-dev83  # PHP 8.3 开发版
 
 PHP 7.2、7.3 和 7.4 使用相应的 `72`、`73` 和 `74` 后缀。
 
-组合镜像的默认目标是生产版，开发版选择 `development`。所需基础镜像已构建并加载到本机 Docker 时，可在仓库根目录直接构建。 [Dockerfile](nginx-php-fpm/Dockerfile)
+直接构建组合镜像时默认生成开发版，生产版使用 `--target production`。所需基础镜像已构建并加载到本机 Docker 时，可在仓库根目录运行以下命令。 [Dockerfile](nginx-php-fpm/Dockerfile)
 
 ```sh
 docker build -t senkorl/laravel-install:8.3 laravel/install
-docker build -t senkorl/laravel-nginx-php-fpm:8.3-prod laravel/nginx-php-fpm
-docker build --build-arg PHP_IMAGE=senkorl/php-fpm:7.4 -t senkorl/laravel-nginx-php-fpm:7.4-prod laravel/nginx-php-fpm
-docker build --build-arg PHP_IMAGE=senkorl/php-fpm:7.3 -t senkorl/laravel-nginx-php-fpm:7.3-prod laravel/nginx-php-fpm
-docker build --build-arg PHP_IMAGE=senkorl/php-fpm:7.2 -t senkorl/laravel-nginx-php-fpm:7.2-prod laravel/nginx-php-fpm
-docker build --target development -t senkorl/laravel-nginx-php-fpm:8.3-dev laravel/nginx-php-fpm
+docker build -t senkorl/laravel-nginx-php-fpm:8.3-dev laravel/nginx-php-fpm
+docker build --target production -t senkorl/laravel-nginx-php-fpm:8.3-prod laravel/nginx-php-fpm
+docker build --target production --build-arg PHP_IMAGE=senkorl/php-fpm:7.4 -t senkorl/laravel-nginx-php-fpm:7.4-prod laravel/nginx-php-fpm
+docker build --target production --build-arg PHP_IMAGE=senkorl/php-fpm:7.3 -t senkorl/laravel-nginx-php-fpm:7.3-prod laravel/nginx-php-fpm
+docker build --target production --build-arg PHP_IMAGE=senkorl/php-fpm:7.2 -t senkorl/laravel-nginx-php-fpm:7.2-prod laravel/nginx-php-fpm
 ```
 
 ## 线上部署

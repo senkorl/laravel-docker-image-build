@@ -29,6 +29,8 @@ EXPOSE 8080
 STOPSIGNAL SIGTERM
 CMD ["/usr/local/bin/start"]
 
+FROM runtime AS production
+
 FROM ${PHP_IMAGE} AS xdebug
 
 RUN --mount=type=bind,source=build-xdebug.sh,target=/tmp/build-xdebug.sh set -eu; \
@@ -43,5 +45,3 @@ RUN --mount=type=bind,from=xdebug,source=/tmp/xdebug.so,target=/tmp/xdebug.so se
     cp /tmp/xdebug.so "$(php-config --extension-dir)/xdebug.so"; \
     printf '%s\n' 'zend_extension=xdebug' 'xdebug.mode = "off"' > "$PHP_INI_DIR/conf.d/zz-xdebug.ini"; \
     php -r 'exit(extension_loaded("xdebug") && ini_get("xdebug.mode") === "off" ? 0 : 1);'
-
-FROM runtime AS production
