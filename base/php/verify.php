@@ -28,12 +28,17 @@ $drivers = PDO::getAvailableDrivers();
 verify(array_diff(['mysql', 'pgsql', 'sqlite'], $drivers) === [], 'Missing PDO driver');
 verify((int) (new PDO('sqlite::memory:'))->query('SELECT 42')->fetchColumn() === 42, 'SQLite query failed');
 
+$dateFormatter = new IntlDateFormatter('zh_CN', IntlDateFormatter::LONG, IntlDateFormatter::NONE, 'UTC');
+verify(strpos((string) $dateFormatter->format(0), '年') !== false, 'Missing Chinese ICU locale data');
+
 foreach (['FreeType Support', 'JPEG Support', 'PNG Support', 'WebP Support'] as $feature) {
     verify(gd_info()[$feature] ?? false, 'GD feature missing: '.$feature);
 }
-$picture = new Imagick();
-$picture->newImage(1, 1, 'red', 'PNG');
-verify($picture->getImageFormat() === 'PNG', 'Imagick could not create a PNG');
+foreach (['PNG', 'JPEG', 'WEBP'] as $format) {
+    $picture = new Imagick();
+    $picture->newImage(1, 1, 'red', $format);
+    verify($picture->getImageBlob() !== '', 'Imagick could not encode '.$format);
+}
 
 $zipPath = tempnam(sys_get_temp_dir(), 'smoke-');
 $zip = new ZipArchive();

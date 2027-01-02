@@ -14,6 +14,7 @@ COPY php-fpm/zz-local-fastcgi.conf /usr/local/etc/php-fpm.d/
 COPY --chmod=755 runtime/start /usr/local/bin/start
 
 RUN --mount=type=tmpfs,target=/tmp set -eu; \
+    apk add --no-cache bash; \
     php-fpm --test; \
     nginx -t; \
     php --version; \
@@ -34,9 +35,7 @@ FROM runtime AS production
 FROM ${PHP_IMAGE} AS xdebug
 
 RUN --mount=type=bind,source=build-xdebug.sh,target=/tmp/build-xdebug.sh set -eu; \
-    apt-get update; \
-    apt-get install -y --no-install-recommends $PHPIZE_DEPS; \
-    rm -rf /var/lib/apt/lists/*; \
+    apk add --no-cache $PHPIZE_DEPS linux-headers; \
     sh /tmp/build-xdebug.sh
 
 FROM runtime AS development

@@ -1,18 +1,21 @@
 #!/bin/sh
 set -eu
 
-apt-get update
-apt-get install -y --no-install-recommends \
-    libfreetype6-dev \
-    libgmp-dev \
-    libicu-dev \
-    libjpeg62-turbo-dev \
-    libmagickwand-dev \
+apk add --no-cache --virtual .php-build-deps \
+    $PHPIZE_DEPS \
+    cyrus-sasl-dev \
+    freetype-dev \
+    gettext-dev \
+    gmp-dev \
+    icu-dev \
+    imagemagick-dev \
+    libjpeg-turbo-dev \
     libmemcached-dev \
     libpng-dev \
-    libpq-dev \
-    libsasl2-dev \
     libwebp-dev \
     libxml2-dev \
     libzip-dev \
-    zlib1g-dev
+    linux-headers \
+    pax-utils \
+    zlib-dev \
+    "$1"

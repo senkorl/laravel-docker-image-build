@@ -1,6 +1,6 @@
 # Laravel 镜像
 
-安装镜像以 PHP CLI 为基础，提供 Composer、Node.js、npm 和 Yarn。两个 Web 镜像共用 Nginx、PHP-FPM 和启动配置，由部署环境传入 Laravel 配置。开发版额外提供 Xdebug。三种镜像都支持 PHP 7.2、7.3、7.4 和 8.3。
+安装镜像以 Alpine 版 PHP CLI 为基础，提供 Composer、Node.js、npm 和 Yarn。两个 Web 镜像共用 Nginx、Alpine 版 PHP-FPM 和启动配置，由部署环境传入 Laravel 配置。开发版额外提供 Xdebug。三种镜像都支持 PHP 7.2、7.3、7.4 和 8.3。
 
 | 镜像 | 用途 |
 | --- | --- |
@@ -45,7 +45,7 @@ docker build --target production --build-arg PHP_IMAGE=senkorl/php-fpm:7.2 -t se
 
 ## 维护
 
-- `install/` 定义安装镜像和 Node.js 命令入口。
+- `install/` 定义安装镜像。Node.js 随附自己的加载器和运行库，以兼容旧 PHP 镜像使用的 Alpine 版本。
 - `nginx-php-fpm/nginx/` 管理 Laravel 的 Web 入口和 Nginx 启动命令。
 - `nginx-php-fpm/php-fpm/` 配置 PHP-FPM 的 FastCGI 监听地址。
 - `nginx-php-fpm/build-xdebug.sh` 编译调试扩展。开发版只复制编译好的 Xdebug 扩展。

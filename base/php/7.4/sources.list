@@ -1,2 +1,0 @@
-deb [check-valid-until=no] https://archive.debian.org/debian bullseye main
-deb [check-valid-until=no] https://archive.debian.org/debian-security bullseye-security main

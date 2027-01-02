@@ -10,16 +10,16 @@
 
 | 镜像 | 基础 | 用途 |
 | --- | --- | --- |
-| `senkorl/php:7.2` | `php:7.2.34-cli-buster` | 使用 PHP 7.2 的旧项目 |
-| `senkorl/php:7.3` | `php:7.3.33-cli-buster` | 使用 PHP 7.3 的旧项目 |
-| `senkorl/php:7.4` | `php:7.4.33-cli-bullseye` | 使用 PHP 7.4 的旧项目 |
-| `senkorl/php:8.3` | `php:8.3.38-cli-bookworm` | CatchAdmin V5 及其他支持 PHP 8.3 的项目 |
-| `senkorl/php-fpm:7.2` | `php:7.2.34-fpm-buster` | PHP 7.2 FastCGI 进程 |
-| `senkorl/php-fpm:7.3` | `php:7.3.33-fpm-buster` | PHP 7.3 FastCGI 进程 |
-| `senkorl/php-fpm:7.4` | `php:7.4.33-fpm-bullseye` | PHP 7.4 FastCGI 进程 |
-| `senkorl/php-fpm:8.3` | `php:8.3.38-fpm-bookworm` | PHP 8.3 FastCGI 进程 |
+| `senkorl/php:7.2` | `php:7.2.34-cli-alpine3.12` | 使用 PHP 7.2 的旧项目 |
+| `senkorl/php:7.3` | `php:7.3.33-cli-alpine3.15` | 使用 PHP 7.3 的旧项目 |
+| `senkorl/php:7.4` | `php:7.4.33-cli-alpine3.16` | 使用 PHP 7.4 的旧项目 |
+| `senkorl/php:8.3` | `php:8.3.38-cli-alpine3.25` | CatchAdmin V5 及其他支持 PHP 8.3 的项目 |
+| `senkorl/php-fpm:7.2` | `php:7.2.34-fpm-alpine3.12` | PHP 7.2 FastCGI 进程 |
+| `senkorl/php-fpm:7.3` | `php:7.3.33-fpm-alpine3.15` | PHP 7.3 FastCGI 进程 |
+| `senkorl/php-fpm:7.4` | `php:7.4.33-fpm-alpine3.16` | PHP 7.4 FastCGI 进程 |
+| `senkorl/php-fpm:8.3` | `php:8.3.38-fpm-alpine3.25` | PHP 8.3 FastCGI 进程 |
 | `senkorl/nginx:stable` | `nginx:1.30.9-alpine` | 提供独立的 Nginx 镜像和供组合镜像复制的运行时 |
-| `senkorl/node:22` | `node:22.24.0-bookworm-slim` | Node.js 22、npm、npx 和 Yarn Classic |
+| `senkorl/node:22` | `node:22.24.0-alpine` | Node.js 22、npm、npx 和 Yarn Classic |
 | `senkorl/mysql:8.4` | `mysql:8.4.13` | MySQL 8.4 LTS 数据库 |
 | `senkorl/redis:7.4` | `redis:7.4.12-alpine` | Redis 缓存、会话和队列 |
 | `senkorl/elasticsearch:8.19` | `docker.elastic.co/elasticsearch/elasticsearch:8.19.27` | Elasticsearch 搜索服务 |
@@ -66,7 +66,7 @@ docker build -f base/php/8.3/Dockerfile -t senkorl/php:8.3 base/php
 | 图片和文档 | GD（JPEG、PNG、WebP、FreeType）、Imagick、Exif、ZIP、SimpleXML、XMLReader、XMLWriter |
 | 其他 | BCMath、GMP、Intl、Gettext、FTP、SOAP、Sockets、Sodium、OPcache |
 
-基础镜像构建会检查运行扩展和数据库驱动，并执行 SQLite 查询、GD 能力检查、Imagick 图片创建和 ZIP 读写。构建完成后可查看模块列表。
+基础镜像构建会检查运行扩展和数据库驱动，并验证 SQLite 查询、GD 能力、Imagick 的 PNG、JPEG 和 WebP 编码及 ZIP 读写。构建完成后可查看模块列表。
 
 ```sh
 docker run --rm senkorl/php:7.2 php -m
@@ -77,9 +77,9 @@ docker run --rm senkorl/php:8.3 php -m
 
 ## 维护
 
-外部基础镜像和 Dockerfile 构建前端使用明确的版本标签，PHP 扩展源码按版本下载。PHP 8.3 的 Debian 软件包来自 `base/php/8.3/debian.sources` 中的日期快照。更新依赖版本后，重新构建对应的 Bake 目标。
+外部基础镜像和 Dockerfile 构建前端使用明确的版本标签。PHP 扩展源码按版本下载，系统依赖由相应 Alpine 发行版的仓库提供。更新依赖版本后，重新构建对应的 Bake 目标。
 
-- `base/php/` 下的各版本目录指定对应的基础镜像和扩展版本。PHP 7.2 和 7.3 共用 `base/php/common/apt/buster.list` 中的 Debian Buster 归档软件源。
+- `base/php/` 下的各版本目录指定对应的 Alpine 基础镜像、系统包和扩展版本。
 - `base/php/common/scripts/` 分别提供系统包、PHP 内置扩展、第三方扩展的安装脚本，以及编译依赖清理脚本。各版本的 Dockerfile 在同一个 `RUN` 中依次调用这些脚本。修改共享扩展时，同时更新 `base/php/verify.php` 检查项。
 - `base/php/common/conf.d/` 保存 PHP CLI 和 PHP-FPM 共用的运行参数。
 - `base/node/Dockerfile` 定义独立的 Node.js 环境。

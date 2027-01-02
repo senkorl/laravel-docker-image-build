@@ -1,6 +1,6 @@
 FROM nginx:1.30.9-alpine
 
-# Export an isolated runtime for the Debian-based Laravel PHP image.
+# Keep Nginx compatible with the older Alpine releases used by some PHP images.
 RUN set -eu; \
     runtime=/opt/nginx-runtime; \
     mkdir -p "$runtime/bin" "$runtime/lib" "$runtime/conf"; \
