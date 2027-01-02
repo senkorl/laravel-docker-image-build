@@ -66,7 +66,7 @@ target "fpm" {
 
 target "laravel-nginx-php-fpm" {
   name    = "laravel-nginx-php-fpm${suffix}${replace(php, ".", "")}"
-  context = "laravel-nginx-php-fpm"
+  context = "laravel/nginx-php-fpm"
   matrix = {
     php    = ["7.2", "7.3", "7.4", "8.3"]
     suffix = ["", "-dev"]
