@@ -12,15 +12,25 @@
 
 ## 构建
 
-在仓库根目录运行。
+### Bake
+
+在仓库根目录运行。Bake 目标会选择 Dockerfile 阶段和镜像标签。
 
 ```sh
-docker buildx bake --load laravel-install83           # PHP 8.3 安装镜像
-docker buildx bake --load laravel-nginx-php-fpm83      # PHP 8.3 生产版
+docker buildx bake --load laravel-install83          # PHP 8.3 安装镜像
 docker buildx bake --load laravel-nginx-php-fpm-dev83  # PHP 8.3 开发版
+
+# PHP 8.3 生产版，显式指定 production 阶段
+docker buildx bake --load \
+  --set 'laravel-nginx-php-fpm83.target=production' \
+  laravel-nginx-php-fpm83
 ```
 
+`laravel-nginx-php-fpm83` 已配置 `target = "production"`，也可以直接运行 `docker buildx bake --load laravel-nginx-php-fpm83`。
+
 PHP 7.2、7.3 和 7.4 使用相应的 `72`、`73` 和 `74` 后缀。
+
+### 直接使用 Dockerfile
 
 直接构建组合镜像时默认生成开发版，生产版使用 `--target production`。所需基础镜像已构建并加载到本机 Docker 时，可在仓库根目录运行以下命令。 [Dockerfile](nginx-php-fpm/Dockerfile)
 
