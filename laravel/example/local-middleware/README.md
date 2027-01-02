@@ -1,4 +1,4 @@
-# local-stack
+# 本地中间件
 
 在本机 Docker 中运行 Laravel Web、队列、MySQL、Redis 和 Elasticsearch。
 

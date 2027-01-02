@@ -1,6 +1,6 @@
-# app-only
+# 远程中间件
 
-在本机 Docker 中运行 Laravel Web 和队列，连接测试环境的中间件。
+在本机 Docker 中运行 Laravel Web 和队列，连接远程测试环境的中间件。
 
 ## 准备项目
 
