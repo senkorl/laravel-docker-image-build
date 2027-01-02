@@ -5,28 +5,24 @@ group "default" {
 target "php72" {
   context    = "base/php"
   dockerfile = "7.2/Dockerfile"
-  target     = "development"
   tags       = ["senkorl/php:7.2"]
 }
 
 target "php73" {
   context    = "base/php"
   dockerfile = "7.3/Dockerfile"
-  target     = "development"
   tags       = ["senkorl/php:7.3"]
 }
 
 target "php74" {
   context    = "base/php"
   dockerfile = "7.4/Dockerfile"
-  target     = "development"
   tags       = ["senkorl/php:7.4"]
 }
 
 target "php83" {
   context    = "base/php"
   dockerfile = "8.3/Dockerfile"
-  target     = "development"
   tags       = ["senkorl/php:8.3"]
 }
 
@@ -56,18 +52,16 @@ target "nginx" {
 }
 
 target "fpm" {
-  name       = "fpm${suffix}${replace(php, ".", "")}"
+  name       = "fpm${replace(php, ".", "")}"
   context    = "base/php"
   dockerfile = "${php}/Dockerfile"
   matrix = {
-    php    = ["7.2", "7.3", "7.4", "8.3"]
-    suffix = ["", "-dev"]
+    php = ["7.2", "7.3", "7.4", "8.3"]
   }
-  target = suffix == "" ? "runtime" : "development"
   args = {
     PHP_VARIANT = "fpm"
   }
-  tags = ["senkorl/php-fpm:${php}${suffix}"]
+  tags = ["senkorl/php-fpm:${php}"]
 }
 
 target "laravel-php" {
@@ -80,7 +74,7 @@ target "laravel-php" {
   target = suffix == "" ? "production" : "development"
   contexts = merge({
     nginx_base = "target:nginx"
-    php_base   = "target:fpm${suffix}${replace(php, ".", "")}"
+    php_base   = "target:fpm${replace(php, ".", "")}"
   }, suffix == "" ? {} : { node_base = "target:node22" })
   args = merge({
     NGINX_IMAGE = "nginx_base"

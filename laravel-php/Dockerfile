@@ -4,7 +4,6 @@ ARG NODE_IMAGE=senkorl/node:22
 ARG NGINX_IMAGE=senkorl/nginx:stable
 ARG PHP_IMAGE=senkorl/php-fpm:8.3
 
-FROM ${NODE_IMAGE} AS node
 FROM ${NGINX_IMAGE} AS web
 FROM ${PHP_IMAGE} AS runtime
 
@@ -24,19 +23,21 @@ EXPOSE 8080
 STOPSIGNAL SIGTERM
 CMD ["/usr/local/bin/start-laravel-php"]
 
+FROM ${NODE_IMAGE} AS node
 FROM runtime AS development
 
+COPY --from=composer:2.9.8 /usr/bin/composer /usr/local/bin/composer
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
 COPY --from=node /opt/yarn /opt/yarn
-RUN --mount=type=bind,source=node/link-tools.sh,target=/tmp/link-node-tools.sh set -eu; \
-    sh /tmp/link-node-tools.sh; \
+RUN --mount=type=bind,source=install-dev-tools.sh,target=/tmp/install-dev-tools.sh set -eu; \
+    sh /tmp/install-dev-tools.sh; \
     composer --version; \
     node --version; \
     npm --version; \
     npx --version; \
     yarn --version; \
-    php -r 'exit(extension_loaded("xdebug") ? 0 : 1);'
+    php -r 'exit(extension_loaded("xdebug") && ini_get("xdebug.mode") === "off" ? 0 : 1);'
 
 FROM runtime AS production
 

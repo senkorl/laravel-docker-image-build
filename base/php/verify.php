@@ -10,7 +10,6 @@ function verify(bool $condition, string $description): void
 }
 
 $expectedVersion = $argv[1] ?? '';
-$development = ($argv[2] ?? '') === 'development';
 verify(strpos(PHP_VERSION, $expectedVersion.'.') === 0, 'Unexpected PHP version');
 
 $extensions = [
@@ -44,8 +43,8 @@ verify($zip->open($zipPath) === true && $zip->getFromName('test.txt') === 'Larav
 $zip->close();
 unlink($zipPath);
 
-verify(extension_loaded('xdebug') === $development, 'Unexpected Xdebug availability');
-if ($development) {
-    verify(ini_get('xdebug.mode') === 'off', 'Xdebug should be off by default');
+verify(!extension_loaded('xdebug'), 'Xdebug belongs in the Laravel development image');
+foreach (explode(PATH_SEPARATOR, (string) getenv('PATH')) as $directory) {
+    verify(!is_executable($directory.'/composer'), 'Composer belongs in the Laravel development image');
 }
-printf("PHP %s: %d runtime extensions, PDO (%s), GD, Imagick, ZIP and Xdebug configuration verified\n", PHP_VERSION, count($extensions), implode(', ', $drivers));
+printf("PHP %s: %d runtime extensions, PDO (%s), GD, Imagick and ZIP verified\n", PHP_VERSION, count($extensions), implode(', ', $drivers));

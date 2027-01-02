@@ -1,4 +1,5 @@
 x-laravel: &laravel
+  image: "senkorl/laravel-php:${LARAVEL_PHP_VERSION:-8.3}-dev"
   user: "${LARAVEL_UID:-1000}:${LARAVEL_GID:-1000}"
   volumes:
     - .:/app
@@ -41,7 +42,6 @@ x-laravel-runtime: &laravel-runtime
 services:
   init:
     <<: *laravel
-    image: "senkorl/php:${LARAVEL_PHP_VERSION:-8.3}"
     command:
       - sh
       - -ec
@@ -83,13 +83,11 @@ services:
 
   app:
     <<: *laravel-runtime
-    image: "senkorl/laravel-php:${LARAVEL_PHP_VERSION:-8.3}-dev"
     ports:
       - "127.0.0.1:${LARAVEL_HTTP_PORT:-8080}:8080"
 
   worker:
     <<: *laravel-runtime
-    image: "senkorl/php:${LARAVEL_PHP_VERSION:-8.3}"
     command: ["php", "artisan", "queue:work"]
     restart: unless-stopped
     stop_grace_period: 70s

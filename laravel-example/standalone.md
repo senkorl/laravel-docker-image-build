@@ -2,10 +2,10 @@
 
 ## PHP CLI 和 Artisan
 
-在 Laravel 项目根目录运行。以下示例把容器的开发服务器映射到本机的 `8080` 端口。
+在 Laravel 项目根目录运行。用开发版镜像安装 Composer 依赖，再用独立 PHP CLI 镜像运行 Artisan。以下示例把开发服务器映射到本机的 `8080` 端口。
 
 ```sh
-docker run --rm -v "$PWD:/app" senkorl/php:8.3 composer install
+docker run --rm -v "$PWD:/app" senkorl/laravel-php:8.3-dev composer install
 
 docker run --rm -it -p 127.0.0.1:8080:8000 -v "$PWD:/app" \
   senkorl/php:8.3 php artisan serve --host=0.0.0.0 --port=8000
@@ -35,7 +35,7 @@ docker run --rm -v "$PWD:/app" -w /app/web senkorl/laravel-php:8.3-dev yarn inst
 
 ## Xdebug
 
-开发版镜像和独立的 PHP CLI 镜像内置 Xdebug，默认关闭。调试时可传入 `-e XDEBUG_MODE=debug`。从 Docker Desktop 容器连接宿主机 IDE 时可同时传入 `-e XDEBUG_CONFIG=client_host=host.docker.internal`。
+开发版镜像内置 Xdebug，默认关闭。调试时可传入 `-e XDEBUG_MODE=debug`。从 Docker Desktop 容器连接宿主机 IDE 时可同时传入 `-e XDEBUG_CONFIG=client_host=host.docker.internal`。
 
 ## 线上生产版
 
