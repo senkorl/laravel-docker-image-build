@@ -1,54 +1,54 @@
 group "default" {
-  targets = ["php72", "php73", "php74", "php83", "node22", "mysql84", "redis74", "elasticsearch819", "nginx", "fpm", "dev"]
+  targets = ["php72", "php73", "php74", "php83", "node22", "mysql84", "redis74", "elasticsearch819", "nginx", "fpm", "laravel-php"]
 }
 
 target "php72" {
   context    = "base/php"
   dockerfile = "7.2/Dockerfile"
-  tags       = ["laravel-images/php:7.2"]
+  tags       = ["senkorl/php:7.2"]
 }
 
 target "php73" {
   context    = "base/php"
   dockerfile = "7.3/Dockerfile"
-  tags       = ["laravel-images/php:7.3"]
+  tags       = ["senkorl/php:7.3"]
 }
 
 target "php74" {
   context    = "base/php"
   dockerfile = "7.4/Dockerfile"
-  tags       = ["laravel-images/php:7.4"]
+  tags       = ["senkorl/php:7.4"]
 }
 
 target "php83" {
   context    = "base/php"
   dockerfile = "8.3/Dockerfile"
-  tags       = ["laravel-images/php:8.3"]
+  tags       = ["senkorl/php:8.3"]
 }
 
 target "node22" {
   context = "base/node"
-  tags    = ["laravel-images/node:22"]
+  tags    = ["senkorl/node:22"]
 }
 
 target "mysql84" {
   context = "base/mysql"
-  tags    = ["laravel-images/mysql:8.4"]
+  tags    = ["senkorl/mysql:8.4"]
 }
 
 target "redis74" {
   context = "base/redis"
-  tags    = ["laravel-images/redis:7.4"]
+  tags    = ["senkorl/redis:7.4"]
 }
 
 target "elasticsearch819" {
   context = "base/elasticsearch"
-  tags    = ["laravel-images/elasticsearch:8.19"]
+  tags    = ["senkorl/elasticsearch:8.19"]
 }
 
 target "nginx" {
   context = "base/nginx"
-  tags    = ["laravel-images/nginx:stable"]
+  tags    = ["senkorl/nginx:stable"]
 }
 
 target "fpm" {
@@ -61,12 +61,12 @@ target "fpm" {
   args = {
     PHP_VARIANT = "fpm"
   }
-  tags = ["laravel-images/php-fpm:${php}"]
+  tags = ["senkorl/php-fpm:${php}"]
 }
 
-target "dev" {
-  name    = "dev${replace(php, ".", "")}"
-  context = "dev"
+target "laravel-php" {
+  name    = "laravel-php${replace(php, ".", "")}"
+  context = "laravel-php"
   matrix = {
     php = ["7.2", "7.3", "7.4", "8.3"]
   }
@@ -80,5 +80,5 @@ target "dev" {
     NGINX_IMAGE = "nginx_base"
     PHP_IMAGE   = "php_base"
   }
-  tags = ["laravel-images/dev:${php}"]
+  tags = ["senkorl/laravel-php:${php}"]
 }

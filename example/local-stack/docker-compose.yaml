@@ -28,6 +28,7 @@ x-laravel-runtime: &laravel-runtime
   <<: *laravel
   environment:
     <<: *laravel-environment
+    PHP_DISPLAY_ERRORS: "1"
     XDEBUG_MODE: "${XDEBUG_MODE:-debug}"
     XDEBUG_TRIGGER: "1"
     XDEBUG_CONFIG: "client_host=${XDEBUG_CLIENT_HOST:-host.docker.internal} client_port=${XDEBUG_CLIENT_PORT:-9003}"
@@ -40,7 +41,7 @@ x-laravel-runtime: &laravel-runtime
 services:
   init:
     <<: *laravel
-    image: "laravel-images/php:${LARAVEL_PHP_VERSION:-8.3}"
+    image: "senkorl/php:${LARAVEL_PHP_VERSION:-8.3}"
     command:
       - sh
       - -ec
@@ -82,19 +83,19 @@ services:
 
   app:
     <<: *laravel-runtime
-    image: "laravel-images/dev:${LARAVEL_PHP_VERSION:-8.3}"
+    image: "senkorl/laravel-php:${LARAVEL_PHP_VERSION:-8.3}"
     ports:
       - "127.0.0.1:${LARAVEL_HTTP_PORT:-8080}:8080"
 
   worker:
     <<: *laravel-runtime
-    image: "laravel-images/php:${LARAVEL_PHP_VERSION:-8.3}"
+    image: "senkorl/php:${LARAVEL_PHP_VERSION:-8.3}"
     command: ["php", "artisan", "queue:work"]
     restart: unless-stopped
     stop_grace_period: 70s
 
   mysql:
-    image: laravel-images/mysql:8.4
+    image: senkorl/mysql:8.4
     environment:
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
       MYSQL_DATABASE: "${LARAVEL_DB_DATABASE:-laravel}"
@@ -110,7 +111,7 @@ services:
       start_period: 20s
 
   redis:
-    image: laravel-images/redis:7.4
+    image: senkorl/redis:7.4
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - redis_data:/data
@@ -121,7 +122,7 @@ services:
       retries: 5
 
   elasticsearch:
-    image: laravel-images/elasticsearch:8.19
+    image: senkorl/elasticsearch:8.19
     hostname: elasticsearch
     mem_limit: 2g
     environment:

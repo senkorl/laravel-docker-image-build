@@ -1,6 +1,6 @@
 FROM nginx:1.30.9-alpine
 
-# Export an isolated runtime for the Debian-based PHP development image.
+# Export an isolated runtime for the Debian-based Laravel PHP image.
 RUN set -eu; \
     runtime=/opt/nginx-runtime; \
     mkdir -p "$runtime/bin" "$runtime/lib" "$runtime/conf"; \
