@@ -26,7 +26,7 @@ docker run --rm --name laravel-php \
 
 线上部署使用同一镜像作为应用镜像的基础，将应用代码和已安装的依赖放在 `/app`，让 PHP-FPM 的运行用户可写 `storage/` 和 `bootstrap/cache/`，并注入 Laravel 环境变量，包括 `APP_ENV=production` 和 `APP_DEBUG=false`。容器默认执行 `laravel-php`，在 `8080` 端口提供 HTTP 服务。
 
-组合镜像默认记录 PHP 错误日志，并关闭错误显示。本地调试时可传入 `-e PHP_DISPLAY_ERRORS=1`，两个本地 Compose 示例已设置此变量。
+PHP CLI、PHP-FPM 和组合镜像默认记录 PHP 错误日志，并关闭错误显示。本地调试时可传入 `-e PHP_DISPLAY_ERRORS=1`，两个本地 Compose 示例默认会开启。Laravel 自身的错误页由应用的 `APP_DEBUG` 控制。
 
 使用组合镜像运行 CatchAdmin 时，可以在同一容器内安装后端和前端依赖。
 

@@ -8,8 +8,6 @@ FROM ${NODE_IMAGE} AS node
 FROM ${NGINX_IMAGE} AS web
 FROM ${PHP_IMAGE} AS runtime
 
-ENV PHP_DISPLAY_ERRORS=0
-
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
 COPY --from=node /opt/yarn /opt/yarn
@@ -21,7 +19,6 @@ COPY nginx/nginx.conf /etc/laravel-nginx.conf
 COPY --chmod=755 nginx/nginx /usr/local/bin/nginx
 
 COPY php-fpm/zz-local-fastcgi.conf /usr/local/etc/php-fpm.d/
-COPY php/zz-laravel.ini /usr/local/etc/php/conf.d/
 COPY --chmod=755 runtime/laravel-php /usr/local/bin/laravel-php
 
 RUN --mount=type=tmpfs,target=/tmp set -eu; \

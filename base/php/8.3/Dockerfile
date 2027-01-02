@@ -17,6 +17,7 @@ RUN --mount=type=bind,source=common/scripts/install-development-extensions.sh,ta
 
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 COPY common/conf.d/ /usr/local/etc/php/conf.d/
+ENV PHP_DISPLAY_ERRORS=0
 WORKDIR /app
 
 RUN --mount=type=bind,source=verify.php,target=/tmp/verify.php \

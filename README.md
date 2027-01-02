@@ -96,13 +96,12 @@ docker run --rm senkorl/php:8.3 php -m
 
 - `base/php/` 下的各版本目录指定对应的基础镜像和扩展版本。PHP 7.2 和 7.3 共用 `base/php/common/apt/buster.list` 中的 Debian Buster 归档软件源。
 - `base/php/common/scripts/` 按系统依赖、PHP 内置扩展、第三方扩展三个构建步骤分开。修改共享扩展时，同时更新 `base/php/verify.php` 检查项。
-- `base/php/common/conf.d/` 保存开发参数和 Xdebug 配置。调整这里的配置会应用到两个版本。
+- `base/php/common/conf.d/` 保存各 PHP 版本共用的运行参数和 Xdebug 配置，PHP CLI、PHP-FPM 和组合镜像都使用这份配置。
 - `base/node/Dockerfile` 定义独立的 Node.js 环境。
 - `base/mysql/`、`base/redis/` 和 `base/elasticsearch/` 分别定义数据库、缓存和搜索服务镜像。
 - `base/nginx/Dockerfile` 提供独立的 Nginx 镜像和供组合镜像复制的运行时。
 - `laravel-php/nginx/` 管理 Laravel 的 Web 入口和 Nginx 启动命令。
 - `laravel-php/php-fpm/` 配置 PHP-FPM 的 FastCGI 监听地址。
-- `laravel-php/php/` 配置组合镜像的 PHP 错误显示和日志。
 - `laravel-php/node/` 在组合镜像中安装 npm、npx 和 Yarn 的命令入口。
 - `laravel-php/runtime/` 管理容器内的 Nginx 和 PHP-FPM 进程。
 - `laravel-php/Dockerfile` 定义组合镜像，`docker-bake.hcl` 负责关联基础镜像构建目标。

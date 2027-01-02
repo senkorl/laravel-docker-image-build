@@ -4,6 +4,7 @@ x-laravel: &laravel
     - .:/app
   environment: &laravel-environment
     HOME: /tmp
+    PHP_DISPLAY_ERRORS: "${PHP_DISPLAY_ERRORS:-1}"
     APP_URL: "http://127.0.0.1:${LARAVEL_HTTP_PORT:-8080}"
     DB_CONNECTION: mysql
     DB_URL: ""
@@ -28,7 +29,6 @@ x-laravel-runtime: &laravel-runtime
   <<: *laravel
   environment:
     <<: *laravel-environment
-    PHP_DISPLAY_ERRORS: "1"
     XDEBUG_MODE: "${XDEBUG_MODE:-debug}"
     XDEBUG_TRIGGER: "1"
     XDEBUG_CONFIG: "client_host=${XDEBUG_CLIENT_HOST:-host.docker.internal} client_port=${XDEBUG_CLIENT_PORT:-9003}"
