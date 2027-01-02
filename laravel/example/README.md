@@ -4,10 +4,10 @@
 
 两种方案都用 `senkorl/laravel-install:<PHP 版本>` 初始化应用，使用 `senkorl/laravel-nginx-php-fpm:<PHP 版本>-dev` 运行 Web 和队列。
 
-| 示例 | 中间件来源 | 本机启动的服务 |
+| 示例 | 依赖服务来源 | 本机启动的服务 |
 | --- | --- | --- |
-| [remote-middleware](remote-middleware/README.md) | 连接远程测试环境已有的中间件 | init、app、worker |
-| [local-middleware](local-middleware/README.md) | 由 Compose 在本机启动中间件 | init、app、worker、MySQL、Redis、Elasticsearch |
+| [remote-services](remote-services/README.md) | 连接远程测试环境已有的服务 | init、app、worker |
+| [local-services](local-services/README.md) | 由 Compose 在本机启动依赖服务 | init、app、worker、MySQL、Redis、Elasticsearch |
 
 选择一个示例，将该目录里的 `docker-compose.yaml` 复制到 Laravel 项目根目录。
 

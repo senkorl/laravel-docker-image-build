@@ -1,6 +1,6 @@
-# 远程中间件
+# 远程服务
 
-在本机 Docker 中运行 Laravel Web 和队列，连接远程测试环境的中间件。
+在本机 Docker 中运行 Laravel Web 和队列，连接远程测试环境的数据库、Redis 等服务。
 
 ## 准备项目
 
@@ -11,7 +11,7 @@
    ```
 
 2. 将 [docker-compose.yaml](docker-compose.yaml) 复制到 Laravel 项目根目录。之后的 Compose 命令都在该目录执行。
-3. 在复制后的 Compose 文件顶部找到共享的 `environment`，填入测试环境的连接信息。 [中间件连接](#中间件连接)
+3. 在复制后的 Compose 文件顶部找到共享的 `environment`，填入测试环境的连接信息。 [服务连接](#服务连接)
 4. 设置容器使用的 UID 和 GID，使容器创建的项目文件归当前用户所有。
 
    ```sh
@@ -46,7 +46,7 @@ Web 和队列默认开启 Xdebug。每个 Web 请求都会尝试连接宿主机 
 docker compose -f docker-compose.yaml logs -f worker
 ```
 
-## 中间件连接
+## 服务连接
 
 MySQL 和 Redis 的默认地址是占位值。用实际测试环境的连接参数覆盖它们，Web 和队列会收到同一组变量。
 

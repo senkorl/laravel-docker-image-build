@@ -1,10 +1,10 @@
-# 本地中间件
+# 本地服务
 
 在本机 Docker 中运行 Laravel Web、队列、MySQL、Redis 和 Elasticsearch。
 
 ## 准备项目
 
-1. 在镜像仓库根目录构建安装镜像、开发版 Web 镜像和中间件镜像。
+1. 在镜像仓库根目录构建安装镜像、开发版 Web 镜像，以及 MySQL、Redis 和 Elasticsearch 镜像。
 
    ```sh
    docker buildx bake --load laravel-install83 laravel-nginx-php-fpm-dev83 mysql84 redis74 elasticsearch819
@@ -35,7 +35,7 @@ docker compose -f docker-compose.yaml up -d --wait
 
 ### 首次初始化数据库
 
-先启动 Web 和中间件，完成迁移后再启动队列。
+先启动 Web 和依赖服务，完成迁移后再启动队列。
 
 ```sh
 docker compose -f docker-compose.yaml up -d --wait app elasticsearch
@@ -61,7 +61,7 @@ Web 和队列默认开启 Xdebug。每个 Web 请求都会尝试连接宿主机 
 docker compose -f docker-compose.yaml logs -f worker
 ```
 
-## 中间件连接
+## 服务连接
 
 以下地址供同一 Compose 网络内的 Laravel 容器使用。
 
