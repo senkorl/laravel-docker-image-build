@@ -1,6 +1,6 @@
 # laravel-docker-image-build
 
-构建 Laravel 的生产和开发镜像，以及独立的 PHP CLI、PHP-FPM、Nginx、Node.js 和中间件镜像。
+构建 Laravel 的安装、生产和开发镜像，以及独立的 PHP CLI、PHP-FPM、Nginx、Node.js 和中间件镜像。
 
 ## Laravel
 

@@ -1,5 +1,9 @@
 group "default" {
-  targets = ["php72", "php73", "php74", "php83", "node22", "mysql84", "redis74", "elasticsearch819", "nginx", "fpm", "laravel-nginx-php-fpm"]
+  targets = [
+    "php72", "php73", "php74", "php83", "fpm", "nginx", "node22",
+    "mysql84", "redis74", "elasticsearch819",
+    "laravel-install", "laravel-nginx-php-fpm",
+  ]
 }
 
 target "php72" {
@@ -64,6 +68,23 @@ target "fpm" {
   tags = ["senkorl/php-fpm:${php}"]
 }
 
+target "laravel-install" {
+  name    = "laravel-install${replace(php, ".", "")}"
+  context = "laravel/install"
+  matrix = {
+    php = ["7.2", "7.3", "7.4", "8.3"]
+  }
+  contexts = {
+    php_base  = "target:php${replace(php, ".", "")}"
+    node_base = "target:node22"
+  }
+  args = {
+    PHP_IMAGE  = "php_base"
+    NODE_IMAGE = "node_base"
+  }
+  tags = ["senkorl/laravel-install:${php}"]
+}
+
 target "laravel-nginx-php-fpm" {
   name    = "laravel-nginx-php-fpm${suffix}${replace(php, ".", "")}"
   context = "laravel/nginx-php-fpm"
@@ -72,13 +93,13 @@ target "laravel-nginx-php-fpm" {
     suffix = ["", "-dev"]
   }
   target = suffix == "" ? "production" : "development"
-  contexts = merge({
+  contexts = {
     nginx_base = "target:nginx"
     php_base   = "target:fpm${replace(php, ".", "")}"
-  }, suffix == "" ? {} : { node_base = "target:node22" })
-  args = merge({
+  }
+  args = {
     NGINX_IMAGE = "nginx_base"
     PHP_IMAGE   = "php_base"
-  }, suffix == "" ? {} : { NODE_IMAGE = "node_base" })
+  }
   tags = ["senkorl/laravel-nginx-php-fpm:${php}${suffix}"]
 }

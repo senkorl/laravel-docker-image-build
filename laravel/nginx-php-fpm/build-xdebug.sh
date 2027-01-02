@@ -11,4 +11,4 @@ tar -xzf "$xdebug_archive" --strip-components=1 -C /usr/src/php/ext/xdebug
 rm "$xdebug_archive"
 docker-php-ext-install -j "$(nproc)" xdebug
 docker-php-source delete
-printf '%s\n' 'xdebug.mode = "off"' > "$PHP_INI_DIR/conf.d/zz-xdebug.ini"
+cp "$(php-config --extension-dir)/xdebug.so" /tmp/xdebug.so

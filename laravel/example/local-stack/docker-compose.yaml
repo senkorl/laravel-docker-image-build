@@ -1,5 +1,4 @@
 x-laravel: &laravel
-  image: "senkorl/laravel-nginx-php-fpm:${LARAVEL_PHP_VERSION:-8.3}-dev"
   user: "${LARAVEL_UID:-1000}:${LARAVEL_GID:-1000}"
   volumes:
     - .:/app
@@ -28,6 +27,7 @@ x-laravel: &laravel
 
 x-laravel-runtime: &laravel-runtime
   <<: *laravel
+  image: "senkorl/laravel-nginx-php-fpm:${LARAVEL_PHP_VERSION:-8.3}-dev"
   environment:
     <<: *laravel-environment
     XDEBUG_MODE: "${XDEBUG_MODE:-debug}"
@@ -42,6 +42,7 @@ x-laravel-runtime: &laravel-runtime
 services:
   init:
     <<: *laravel
+    image: "senkorl/laravel-install:${LARAVEL_PHP_VERSION:-8.3}"
     command:
       - sh
       - -ec

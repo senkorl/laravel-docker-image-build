@@ -2,10 +2,10 @@
 
 ## PHP CLI 和 Artisan
 
-在 Laravel 项目根目录运行。用开发版镜像安装 Composer 依赖，再用独立 PHP CLI 镜像运行 Artisan。以下示例把开发服务器映射到本机的 `8080` 端口。
+先在镜像仓库根目录运行 `docker buildx bake --load laravel-install83 php83`，再在 Laravel 项目根目录执行以下命令。用安装镜像安装 Composer 依赖，用独立 PHP CLI 镜像运行 Artisan。开发服务器映射到本机的 `8080` 端口。
 
 ```sh
-docker run --rm -v "$PWD:/app" senkorl/laravel-nginx-php-fpm:8.3-dev composer install
+docker run --rm -v "$PWD:/app" senkorl/laravel-install:8.3 composer install
 
 docker run --rm -it -p 127.0.0.1:8080:8000 -v "$PWD:/app" \
   senkorl/php:8.3 php artisan serve --host=0.0.0.0 --port=8000
@@ -26,11 +26,11 @@ docker run --rm --name laravel-nginx-php-fpm \
 
 PHP CLI、PHP-FPM 和组合镜像默认记录 PHP 错误日志，并关闭错误显示。本地调试时可传入 `-e PHP_DISPLAY_ERRORS=1`，两个本地 Compose 示例默认会开启。Laravel 自身的错误页由应用的 `APP_DEBUG` 控制。
 
-使用开发版运行 CatchAdmin 时，可以在同一容器内安装后端和前端依赖。
+CatchAdmin 的后端和前端依赖都可以通过安装镜像安装。
 
 ```sh
-docker run --rm -v "$PWD:/app" senkorl/laravel-nginx-php-fpm:8.3-dev composer install
-docker run --rm -v "$PWD:/app" -w /app/web senkorl/laravel-nginx-php-fpm:8.3-dev yarn install
+docker run --rm -v "$PWD:/app" senkorl/laravel-install:8.3 composer install
+docker run --rm -v "$PWD:/app" -w /app/web senkorl/laravel-install:8.3 yarn install
 ```
 
 ## Xdebug
