@@ -5,7 +5,7 @@
 | 镜像 | 用途 |
 | --- | --- |
 | `senkorl/laravel-install:<PHP 版本>` | 安装依赖、初始化应用和构建前端资源 |
-| `senkorl/laravel-nginx-php-fpm:<PHP 版本>` | 线上运行 |
+| `senkorl/laravel-nginx-php-fpm:<PHP 版本>-prod` | 线上运行 |
 | `senkorl/laravel-nginx-php-fpm:<PHP 版本>-dev` | 本地运行应用并调试 |
 
 [Docker Run 和 Compose 使用示例](example/README.md)
@@ -26,10 +26,10 @@ PHP 7.2、7.3 和 7.4 使用相应的 `72`、`73` 和 `74` 后缀。
 
 ```sh
 docker build -t senkorl/laravel-install:8.3 laravel/install
-docker build -t senkorl/laravel-nginx-php-fpm:8.3 laravel/nginx-php-fpm
-docker build --build-arg PHP_IMAGE=senkorl/php-fpm:7.4 -t senkorl/laravel-nginx-php-fpm:7.4 laravel/nginx-php-fpm
-docker build --build-arg PHP_IMAGE=senkorl/php-fpm:7.3 -t senkorl/laravel-nginx-php-fpm:7.3 laravel/nginx-php-fpm
-docker build --build-arg PHP_IMAGE=senkorl/php-fpm:7.2 -t senkorl/laravel-nginx-php-fpm:7.2 laravel/nginx-php-fpm
+docker build -t senkorl/laravel-nginx-php-fpm:8.3-prod laravel/nginx-php-fpm
+docker build --build-arg PHP_IMAGE=senkorl/php-fpm:7.4 -t senkorl/laravel-nginx-php-fpm:7.4-prod laravel/nginx-php-fpm
+docker build --build-arg PHP_IMAGE=senkorl/php-fpm:7.3 -t senkorl/laravel-nginx-php-fpm:7.3-prod laravel/nginx-php-fpm
+docker build --build-arg PHP_IMAGE=senkorl/php-fpm:7.2 -t senkorl/laravel-nginx-php-fpm:7.2-prod laravel/nginx-php-fpm
 docker build --target development -t senkorl/laravel-nginx-php-fpm:8.3-dev laravel/nginx-php-fpm
 ```
 
