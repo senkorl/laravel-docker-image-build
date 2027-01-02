@@ -19,7 +19,7 @@ COPY nginx/nginx.conf /etc/laravel-nginx.conf
 COPY --chmod=755 nginx/nginx /usr/local/bin/nginx
 
 COPY php-fpm/zz-local-fastcgi.conf /usr/local/etc/php-fpm.d/
-COPY --chmod=755 runtime/laravel-php /usr/local/bin/laravel-php
+COPY --chmod=755 runtime/start-laravel-php /usr/local/bin/start-laravel-php
 
 RUN --mount=type=tmpfs,target=/tmp set -eu; \
     php-fpm --test; \
@@ -33,4 +33,4 @@ RUN --mount=type=tmpfs,target=/tmp set -eu; \
 
 EXPOSE 8080
 STOPSIGNAL SIGTERM
-CMD ["/usr/local/bin/laravel-php"]
+CMD ["/usr/local/bin/start-laravel-php"]
