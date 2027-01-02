@@ -7,7 +7,7 @@
 1. 在镜像仓库根目录构建开发版镜像。
 
    ```sh
-   docker buildx bake --load laravel-php-dev83
+   docker buildx bake --load laravel-nginx-php-fpm-dev83
    ```
 
 2. 将 [docker-compose.yaml](docker-compose.yaml) 复制到 Laravel 项目根目录。之后的 Compose 命令都在该目录执行。

@@ -1,5 +1,5 @@
 x-laravel: &laravel
-  image: "senkorl/laravel-php:${LARAVEL_PHP_VERSION:-8.3}-dev"
+  image: "senkorl/laravel-nginx-php-fpm:${LARAVEL_PHP_VERSION:-8.3}-dev"
   user: "${LARAVEL_UID:-1000}:${LARAVEL_GID:-1000}"
   volumes:
     - .:/app

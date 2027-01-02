@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-socket_dir=/tmp/laravel-php-fpm
+socket_dir=/tmp/laravel-nginx-php-fpm
 if (( EUID == 0 )); then
     # The socket inherits the Nginx workers' group from this directory.
     install -d -m 2750 -g www-data "$socket_dir"

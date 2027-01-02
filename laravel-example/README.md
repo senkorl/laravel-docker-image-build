@@ -2,7 +2,7 @@
 
 ## Compose 示例
 
-两种方案都用 `senkorl/laravel-php:<PHP 版本>-dev` 完成初始化、启动 Web 服务和运行队列。
+两种方案都用 `senkorl/laravel-nginx-php-fpm:<PHP 版本>-dev` 完成初始化、启动 Web 服务和运行队列。
 
 | 示例 | 本机启动的服务 | 中间件来源 |
 | --- | --- | --- |

@@ -1,5 +1,5 @@
 group "default" {
-  targets = ["php72", "php73", "php74", "php83", "node22", "mysql84", "redis74", "elasticsearch819", "nginx", "fpm", "laravel-php"]
+  targets = ["php72", "php73", "php74", "php83", "node22", "mysql84", "redis74", "elasticsearch819", "nginx", "fpm", "laravel-nginx-php-fpm"]
 }
 
 target "php72" {
@@ -64,9 +64,9 @@ target "fpm" {
   tags = ["senkorl/php-fpm:${php}"]
 }
 
-target "laravel-php" {
-  name    = "laravel-php${suffix}${replace(php, ".", "")}"
-  context = "laravel-php"
+target "laravel-nginx-php-fpm" {
+  name    = "laravel-nginx-php-fpm${suffix}${replace(php, ".", "")}"
+  context = "laravel-nginx-php-fpm"
   matrix = {
     php    = ["7.2", "7.3", "7.4", "8.3"]
     suffix = ["", "-dev"]
@@ -80,5 +80,5 @@ target "laravel-php" {
     NGINX_IMAGE = "nginx_base"
     PHP_IMAGE   = "php_base"
   }, suffix == "" ? {} : { NODE_IMAGE = "node_base" })
-  tags = ["senkorl/laravel-php:${php}${suffix}"]
+  tags = ["senkorl/laravel-nginx-php-fpm:${php}${suffix}"]
 }
