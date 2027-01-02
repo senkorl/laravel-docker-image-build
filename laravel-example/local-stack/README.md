@@ -4,10 +4,10 @@
 
 ## 准备项目
 
-1. 在镜像仓库根目录构建 Web、PHP CLI 和中间件镜像。
+1. 在镜像仓库根目录构建开发版 Web、PHP CLI 和中间件镜像。
 
    ```sh
-   docker buildx bake --load laravel-php83 php83 mysql84 redis74 elasticsearch819
+   docker buildx bake --load laravel-php-dev83 php83 mysql84 redis74 elasticsearch819
    ```
 
 2. 将 [docker-compose.yaml](docker-compose.yaml) 复制到 Laravel 项目根目录。之后的 Compose 命令都在该目录执行。

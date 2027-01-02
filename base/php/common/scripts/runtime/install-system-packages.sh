@@ -3,7 +3,6 @@ set -eu
 
 apt-get update
 apt-get install -y --no-install-recommends \
-    git \
     libfreetype6-dev \
     libgmp-dev \
     libicu-dev \
@@ -16,6 +15,4 @@ apt-get install -y --no-install-recommends \
     libwebp-dev \
     libxml2-dev \
     libzip-dev \
-    unzip \
     zlib1g-dev
-rm -rf /var/lib/apt/lists/*

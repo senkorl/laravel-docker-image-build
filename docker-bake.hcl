@@ -5,24 +5,28 @@ group "default" {
 target "php72" {
   context    = "base/php"
   dockerfile = "7.2/Dockerfile"
+  target     = "development"
   tags       = ["senkorl/php:7.2"]
 }
 
 target "php73" {
   context    = "base/php"
   dockerfile = "7.3/Dockerfile"
+  target     = "development"
   tags       = ["senkorl/php:7.3"]
 }
 
 target "php74" {
   context    = "base/php"
   dockerfile = "7.4/Dockerfile"
+  target     = "development"
   tags       = ["senkorl/php:7.4"]
 }
 
 target "php83" {
   context    = "base/php"
   dockerfile = "8.3/Dockerfile"
+  target     = "development"
   tags       = ["senkorl/php:8.3"]
 }
 
@@ -52,33 +56,35 @@ target "nginx" {
 }
 
 target "fpm" {
-  name       = "fpm${replace(php, ".", "")}"
+  name       = "fpm${suffix}${replace(php, ".", "")}"
   context    = "base/php"
   dockerfile = "${php}/Dockerfile"
   matrix = {
-    php = ["7.2", "7.3", "7.4", "8.3"]
+    php    = ["7.2", "7.3", "7.4", "8.3"]
+    suffix = ["", "-dev"]
   }
+  target = suffix == "" ? "runtime" : "development"
   args = {
     PHP_VARIANT = "fpm"
   }
-  tags = ["senkorl/php-fpm:${php}"]
+  tags = ["senkorl/php-fpm:${php}${suffix}"]
 }
 
 target "laravel-php" {
-  name    = "laravel-php${replace(php, ".", "")}"
+  name    = "laravel-php${suffix}${replace(php, ".", "")}"
   context = "laravel-php"
   matrix = {
-    php = ["7.2", "7.3", "7.4", "8.3"]
+    php    = ["7.2", "7.3", "7.4", "8.3"]
+    suffix = ["", "-dev"]
   }
-  contexts = {
-    node_base  = "target:node22"
+  target = suffix == "" ? "production" : "development"
+  contexts = merge({
     nginx_base = "target:nginx"
-    php_base   = "target:fpm${replace(php, ".", "")}"
-  }
-  args = {
-    NODE_IMAGE  = "node_base"
+    php_base   = "target:fpm${suffix}${replace(php, ".", "")}"
+  }, suffix == "" ? {} : { node_base = "target:node22" })
+  args = merge({
     NGINX_IMAGE = "nginx_base"
     PHP_IMAGE   = "php_base"
-  }
-  tags = ["senkorl/laravel-php:${php}"]
+  }, suffix == "" ? {} : { NODE_IMAGE = "node_base" })
+  tags = ["senkorl/laravel-php:${php}${suffix}"]
 }

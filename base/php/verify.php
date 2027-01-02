@@ -10,6 +10,7 @@ function verify(bool $condition, string $description): void
 }
 
 $expectedVersion = $argv[1] ?? '';
+$development = ($argv[2] ?? '') === 'development';
 verify(strpos(PHP_VERSION, $expectedVersion.'.') === 0, 'Unexpected PHP version');
 
 $extensions = [
@@ -17,7 +18,7 @@ $extensions = [
     'gettext', 'gmp', 'hash', 'iconv', 'imagick', 'intl', 'json', 'libxml',
     'mbstring', 'memcached', 'mysqli', 'openssl', 'pcntl', 'pcre', 'PDO',
     'pdo_mysql', 'pdo_pgsql', 'pdo_sqlite', 'pgsql', 'posix', 'redis', 'session',
-    'SimpleXML', 'soap', 'sockets', 'sodium', 'sqlite3', 'tokenizer', 'xdebug',
+    'SimpleXML', 'soap', 'sockets', 'sodium', 'sqlite3', 'tokenizer',
     'xml', 'xmlreader', 'xmlwriter', 'Zend OPcache', 'zip', 'zlib',
 ];
 foreach ($extensions as $extension) {
@@ -43,5 +44,8 @@ verify($zip->open($zipPath) === true && $zip->getFromName('test.txt') === 'Larav
 $zip->close();
 unlink($zipPath);
 
-verify(ini_get('xdebug.mode') === 'off', 'Xdebug should be off by default');
-printf("PHP %s: %d extensions, PDO (%s), GD, Imagick, ZIP and Xdebug verified\n", PHP_VERSION, count($extensions), implode(', ', $drivers));
+verify(extension_loaded('xdebug') === $development, 'Unexpected Xdebug availability');
+if ($development) {
+    verify(ini_get('xdebug.mode') === 'off', 'Xdebug should be off by default');
+}
+printf("PHP %s: %d runtime extensions, PDO (%s), GD, Imagick, ZIP and Xdebug configuration verified\n", PHP_VERSION, count($extensions), implode(', ', $drivers));
