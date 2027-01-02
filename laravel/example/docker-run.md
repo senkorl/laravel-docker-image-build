@@ -19,10 +19,10 @@ docker run --rm -it -p 127.0.0.1:8080:8000 -v "$PWD:/app" \
 docker run --rm --name laravel-nginx-php-fpm \
   --user "$(id -u):$(id -g)" \
   -p 127.0.0.1:8080:8080 -v "$PWD:/app" \
-  senkorl/laravel-nginx-php-fpm:8.3-dev
+  senkorl/laravel-nginx-php-fpm:8.3-alpine-dev
 ```
 
-打开 [http://127.0.0.1:8080](http://127.0.0.1:8080)。Nginx 的站点根目录是 `/app/public`，并通过容器内的 Unix socket `/tmp/laravel-nginx-php-fpm/fpm.sock` 连接 PHP-FPM。旧项目可按 PHP 版本构建 `laravel-nginx-php-fpm72`、`laravel-nginx-php-fpm73` 或 `laravel-nginx-php-fpm74`，并使用对应的 `senkorl/laravel-nginx-php-fpm:<PHP 版本>-dev` 镜像标签。
+打开 [http://127.0.0.1:8080](http://127.0.0.1:8080)。Nginx 的站点根目录是 `/app/public`，并通过容器内的 Unix socket `/tmp/laravel-nginx-php-fpm/fpm.sock` 连接 PHP-FPM。旧项目可按 PHP 版本构建 `laravel-nginx-php-fpm72`、`laravel-nginx-php-fpm73` 或 `laravel-nginx-php-fpm74`，并使用对应的 `senkorl/laravel-nginx-php-fpm:<PHP 版本>-alpine-dev` 镜像标签。
 
 PHP CLI、PHP-FPM 和组合镜像默认记录 PHP 错误日志，并关闭错误显示。本地调试时可传入 `-e PHP_DISPLAY_ERRORS=1`，两个本地 Compose 示例默认会开启。Laravel 自身的错误页由应用的 `APP_DEBUG` 控制。
 

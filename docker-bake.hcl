@@ -101,5 +101,5 @@ target "laravel-nginx-php-fpm" {
     NGINX_IMAGE = "nginx_base"
     PHP_IMAGE   = "php_base"
   }
-  tags = ["senkorl/laravel-nginx-php-fpm:${php}${suffix == "" ? "-dev" : suffix}"]
+  tags = ["senkorl/laravel-nginx-php-fpm:${php}-alpine-${suffix == "" ? "dev" : "prod"}"]
 }

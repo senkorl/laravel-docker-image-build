@@ -23,7 +23,7 @@ x-laravel: &laravel
 
 x-laravel-runtime: &laravel-runtime
   <<: *laravel
-  image: "senkorl/laravel-nginx-php-fpm:${LARAVEL_PHP_VERSION:-8.3}-dev"
+  image: "senkorl/laravel-nginx-php-fpm:${LARAVEL_PHP_VERSION:-8.3}-alpine-dev"
   environment:
     <<: *laravel-environment
     XDEBUG_MODE: "${XDEBUG_MODE:-debug}"

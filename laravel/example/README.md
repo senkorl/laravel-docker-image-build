@@ -2,7 +2,7 @@
 
 ## Compose 示例
 
-两种方案都用 `senkorl/laravel-install:<PHP 版本>` 初始化应用，使用 `senkorl/laravel-nginx-php-fpm:<PHP 版本>-dev` 运行 Web 和队列。
+两种方案都用 `senkorl/laravel-install:<PHP 版本>` 初始化应用，使用 `senkorl/laravel-nginx-php-fpm:<PHP 版本>-alpine-dev` 运行 Web 和队列。
 
 | 示例 | 依赖服务来源 | 本机启动的服务 |
 | --- | --- | --- |
