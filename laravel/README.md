@@ -30,6 +30,12 @@ docker build --build-arg PHP_IMAGE=senkorl/php-fpm:7.2 -t senkorl/laravel-nginx-
 docker build --target development -t senkorl/laravel-nginx-php-fpm:8.3-dev laravel/nginx-php-fpm
 ```
 
+## 线上部署
+
+用开发版镜像作为应用 Dockerfile 的构建阶段，安装 Composer 生产依赖并构建前端资源。最终阶段以生产版为基础，把应用代码、`vendor/` 和前端产物放入 `/app` 下各自的目录。
+
+部署时给 PHP-FPM 运行用户 `storage/` 和 `bootstrap/cache/` 的写权限，注入 `APP_ENV=production`、`APP_DEBUG=false` 和应用需要的环境变量。容器默认执行 `start`，通过 `8080` 端口提供 HTTP 服务。
+
 ## 维护
 
 - `nginx-php-fpm/nginx/` 管理 Laravel 的 Web 入口和 Nginx 启动命令。

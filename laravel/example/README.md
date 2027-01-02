@@ -11,6 +11,6 @@
 
 选择一个示例，将该目录里的 `docker-compose.yaml` 复制到 Laravel 项目根目录。
 
-## 单独运行镜像
+## `docker run` 示例
 
-[查看 Docker Run 示例](standalone.md)
+[查看 `docker run` 示例](docker-run.md)

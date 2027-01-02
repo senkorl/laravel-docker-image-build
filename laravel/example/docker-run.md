@@ -1,4 +1,4 @@
-# 单独运行镜像
+# `docker run` 示例
 
 ## PHP CLI 和 Artisan
 
@@ -36,12 +36,6 @@ docker run --rm -v "$PWD:/app" -w /app/web senkorl/laravel-nginx-php-fpm:8.3-dev
 ## Xdebug
 
 开发版镜像内置 Xdebug，默认关闭。调试时可传入 `-e XDEBUG_MODE=debug`。从 Docker Desktop 容器连接宿主机 IDE 时可同时传入 `-e XDEBUG_CONFIG=client_host=host.docker.internal`。
-
-## 线上生产版
-
-运行 `docker buildx bake --load laravel-nginx-php-fpm83` 构建 `senkorl/laravel-nginx-php-fpm:8.3`。用开发版镜像作为应用 Dockerfile 的构建阶段，安装 Composer 生产依赖并构建前端资源。最终阶段以生产版为基础，把应用代码、`vendor/` 和前端产物放入 `/app` 下各自的目录。
-
-部署时给 PHP-FPM 运行用户 `storage/` 和 `bootstrap/cache/` 的写权限，注入 `APP_ENV=production`、`APP_DEBUG=false` 和应用需要的环境变量。容器默认执行 `start`，通过 `8080` 端口提供 HTTP 服务。
 
 ## 启动 MySQL 和 Redis
 
