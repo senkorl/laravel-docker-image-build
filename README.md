@@ -4,7 +4,7 @@
 
 ## 使用示例
 
-[查看 Laravel 使用示例](example/README.md)
+[查看 Laravel 使用示例](laravel-example/README.md)
 
 ## 镜像
 
