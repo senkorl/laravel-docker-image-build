@@ -1,6 +1,14 @@
 #!/bin/bash
 set -euo pipefail
 
+socket_dir=/tmp/laravel-php-fpm
+if (( EUID == 0 )); then
+    # The socket inherits the Nginx workers' group from this directory.
+    install -d -m 2750 -g www-data "$socket_dir"
+else
+    install -d -m 0750 "$socket_dir"
+fi
+
 pids=()
 
 stop_services() {
